@@ -105,3 +105,5 @@ blockquote{margin:10px 0 0;color:var(--soft);font-style:italic;max-width:68ch}
 .else{border-top:1px solid var(--line);margin-top:22px;padding:20px 8px 0}.else p{margin-top:4px}
 @media(max-width:1180px){.logt thead{display:none}.logt tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--line)}.logt td{padding:0;border:0}.logt td:first-child{grid-column:1/-1}.logt td[data-l]::before{content:attr(data-l);display:block;color:var(--soft);font-size:.85rem}.logt .ra{text-align:left;grid-column:1/-1;white-space:normal}.logt select{width:100%}}
 .head>.acts{flex:0 0 auto}.logt td[data-l=Sent]{white-space:nowrap}
+
+.dir{padding:14px 0 16px;border-top:1px solid var(--line)}.dir:first-of-type{margin-top:16px}.dir .hint{margin-top:4px}

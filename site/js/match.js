@@ -14,7 +14,7 @@ export const LEVEL_FILTER = [['', 'Any level'], ['ms', 'Mid-level and senior'], 
 export const levelOk = (j, f) => !f || j.level === f || (f === 'ms' && ['mid', 'senior'].includes(j.level)) || (f === 'up' && ['manager', 'director'].includes(j.level));
 export const REGIONS = [
   ['all', 'All regions', () => true], ['world', 'Remote from anywhere', j => j.geo.cls === 'worldwide'],
-  ['DE', 'Germany', j => j.countries.includes('DE')], ['FR', 'France', j => j.countries.includes('FR')],
+  ['TN', 'Tunisia', j => j.countries.includes('TN')], ['DE', 'Germany', j => j.countries.includes('DE')], ['FR', 'France', j => j.countries.includes('FR')],
   ['europe', 'Europe', j => j.countries.some(c => EU.includes(c) || ['GB', 'CH', 'NO', 'IS', 'RS', 'UA', 'BA', 'ME', 'MK', 'AL'].includes(c)) || j.geo.regions.some(r => ['EU', 'EUROPE', 'EMEA', 'DACH', 'NORDICS', 'BENELUX'].includes(r))],
   ['gulf', 'Gulf (UAE, Saudi Arabia, Qatar)', j => j.countries.some(c => ['AE', 'SA', 'QA', 'KW', 'BH', 'OM'].includes(c))], ['mena', 'Middle East and North Africa', j => j.countries.some(c => 'AE SA QA KW BH OM EG JO LB IQ MA TN DZ LY'.split(' ').includes(c)) || j.geo.regions.some(r => ['MENA', 'GULF', 'EMEA'].includes(r))],
   ['na', 'USA and Canada', j => j.countries.some(c => 'US CA'.split(' ').includes(c)) || j.geo.regions.includes('NORTH AMERICA')], ['latam', 'Latin America', j => j.countries.some(c => 'MX BR AR CL CO PE UY EC CR'.split(' ').includes(c)) || j.geo.regions.includes('LATAM')],

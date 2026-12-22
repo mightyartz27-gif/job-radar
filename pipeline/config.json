@@ -37,7 +37,26 @@
   "BE",
   "PL",
   "PT",
-  "GB"
+  "GB",
+  "TN",
+  "MA",
+  "EG",
+  "KW",
+  "BH",
+  "LU",
+  "IT",
+  "NO",
+  "CZ",
+  "HU",
+  "RO",
+  "CY",
+  "MT",
+  "EE",
+  "TR",
+  "CA",
+  "AU",
+  "NZ",
+  "SG"
  ],
  "adzunaCountries": [
   "de",
@@ -106,7 +125,18 @@
    "rollic",
    "firaxis",
    "naughtydog",
-   "bungie"
+   "bungie",
+   "oura",
+   "nordeus",
+   "truecaller",
+   "trustpilot",
+   "jetbrains",
+   "cabify",
+   "wallapop",
+   "insider",
+   "gram",
+   "peak",
+   "helsing"
   ],
   "lever": [
    "dreamgames",
@@ -129,7 +159,11 @@
    "peakgames",
    "larian",
    "kabam",
-   "xsolla"
+   "xsolla",
+   "Yassir",
+   "easybrain",
+   "trendyol",
+   "jobandtalent"
   ],
   "ashby": [
    "supercell",
@@ -186,7 +220,18 @@
    "strava",
    "hoyoverse",
    "agavegames",
-   "biggergames"
+   "biggergames",
+   "readdle",
+   "amplitude",
+   "webflow",
+   "pleo",
+   "toogoodtogo",
+   "miro",
+   "preply",
+   "genesis",
+   "thndr",
+   "rohlik",
+   "black-forest-labs"
   ],
   "smartrecruiters": [
    "Ubisoft2",
@@ -202,14 +247,18 @@
   ],
   "workable": [
    "gameloft",
-   "playhera"
+   "playhera",
+   "foodics"
   ],
-  "personio": [],
+  "personio": [
+   "personio.jobs.personio.com"
+  ],
   "recruitee": [
    "huuuge",
    "11bitstudios",
    "crazygames",
-   "betomorrow"
+   "betomorrow",
+   "bunq"
   ],
   "teamtailor": [
    "rawfury",
@@ -224,7 +273,15 @@
    "ankama",
    "sloclap",
    "midsummer",
-   "ilogos"
+   "ilogos",
+   "propertyfinder",
+   "lunar",
+   "dubizzle",
+   "pemo",
+   "qashio",
+   "deezer",
+   "payfit",
+   "ioi"
   ]
  },
  "names": {
@@ -282,7 +339,44 @@
   "11bitstudios": "11 bit studios",
   "crazygames": "CrazyGames",
   "naughtydog": "Naughty Dog",
-  "betomorrow": "BeTomorrow"
+  "betomorrow": "BeTomorrow",
+  "Yassir": "Yassir",
+  "easybrain": "Easybrain",
+  "trendyol": "Trendyol",
+  "jobandtalent": "Job&Talent",
+  "readdle": "Readdle",
+  "amplitude": "Amplitude",
+  "webflow": "Webflow",
+  "pleo": "Pleo",
+  "toogoodtogo": "Too Good To Go",
+  "miro": "Miro",
+  "preply": "Preply",
+  "genesis": "Genesis",
+  "thndr": "Thndr",
+  "rohlik": "Rohlik",
+  "black-forest-labs": "Black Forest Labs",
+  "oura": "Oura",
+  "nordeus": "Nordeus",
+  "truecaller": "Truecaller",
+  "trustpilot": "Trustpilot",
+  "jetbrains": "JetBrains",
+  "cabify": "Cabify",
+  "wallapop": "Wallapop",
+  "insider": "Insider",
+  "gram": "Gram Games",
+  "peak": "Peak",
+  "helsing": "Helsing",
+  "propertyfinder": "Property Finder",
+  "lunar": "Lunar",
+  "dubizzle": "dubizzle",
+  "pemo": "Pemo",
+  "qashio": "Qashio",
+  "deezer": "Deezer",
+  "payfit": "PayFit",
+  "ioi": "IO Interactive",
+  "personio.jobs.personio.com": "Personio",
+  "bunq": "bunq",
+  "foodics": "Foodics"
  },
  "gameCompanies": [
   "riot games",
@@ -373,5 +467,12 @@
   "jawaker",
   "metacore",
   "rovio"
+ ],
+ "jobgetherQueries": [
+  "product designer",
+  "ux designer",
+  "ui ux designer",
+  "ui designer",
+  "game artist"
  ]
 }

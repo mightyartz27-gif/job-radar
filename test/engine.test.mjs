@@ -96,3 +96,17 @@ test('text', () => {
   assert.equal(plain('&lt;p&gt;Hi &amp;amp; bye&lt;/p&gt;&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;/ul&gt;'), 'Hi & bye\n\n• One');
   assert.equal(titleKey('Sr. UX Designer (m/w/d)'), titleKey('Senior UX Designer'));
 });
+
+test('Tunisian boards and Jobgether places', async () => {
+  const { shortTitle, jobgetherPlace } = await import('../pipeline/sources.mjs');
+  assert.equal(shortTitle('Product designer confirmé(e) (H/F) – UX/UI, Figma, fintech / Tunis'), 'Product designer confirmé(e)');
+  assert.equal(shortTitle('UI/UX designer (H/F) – Figma, hybride / Tunis'), 'UI/UX designer');
+  assert.equal(shortTitle('Designer UX (H/F)'), 'Designer UX');
+  assert.equal(jobgetherPlace('Europe, European Union, EMEA, Spain'), 'Spain');
+  assert.equal(jobgetherPlace('Anywhere, APAC, Peru'), 'Worldwide');
+  assert.equal(jobgetherPlace('European Union, EMEA'), 'European Union');
+  assert.equal(jobgetherPlace('EMEA'), 'EMEA');
+  assert.equal(el('Ariana, Tunisie', 'hybrid'), 'local');
+  assert.equal(el('Tunis, Tunisie', 'remote'), 'local');
+  assert.equal(detectLang('Vi söker dig som är en UX-designer och som vill jobba med att utveckla våra digitala tjänster. Du kommer att arbeta i ett team med utvecklare och det är viktigt att du har erfarenhet av design. Hos oss får du en trygg anställning med goda förmåner och ett varierande arbete.'), 'sv');
+});

@@ -25,6 +25,24 @@ const title = s => decode(String(s || '')).replace(/\s+/g, ' ').trim();
 async function pool(list, n, fn) { const out = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k], k); } })); return out; }
 const nice = s => s.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
+/** "Product designer confirmé(e) (H/F) – UX/UI, Figma / Tunis" -> "Product designer confirmé(e)" */
+export const shortTitle = t => title(t).replace(/\s+[–—|]\s.*$/, '').replace(/\s+\/\s+[^/]*$/, '').replace(/\s*\((?:h\/f|f\/h|m\/f|f\/m)[^)]*\)/ig, '').trim();
+const TN_MODE = m => /t[ée]l[ée]travail|remote/i.test(m) && !/hybride|sur site/i.test(m) ? 'remote' : /hybride/i.test(m) ? 'hybrid' : 'onsite';
+async function tunisian(list, base) {
+  const found = list.filter(j => wanted(shortTitle(j.t)) && !/\b(formateur|formatrice|enseignant)/i.test(j.t));
+  return pool(found, 2, async j => {
+    let text = ''; try { if (j.md?.startsWith(base)) text = await get(j.md, { json: false }); await sleep(400); } catch { /* the title and place are still useful */ }
+    const years = text.match(/\*\*Expérience\s*:?\*\*\s*:?\s*(.*)/)?.[1], body = plain(text.split(/^## Description\s*$/m)[1] || '');
+    return { title: shortTitle(j.t), company: j.company, url: j.url, workplace: TN_MODE(j.mode), location: `${j.city}, Tunisie`.replace(/, Tunisie, Tunisie$/, ', Tunisie'), type: j.type, posted: iso(j.posted), description: body && years && /\d/.test(years) ? `${body}\n\nExpérience : ${years.match(/\d+/)[0]} ans d'expérience` : body };
+  });
+}
+/** Jobgether lists a place together with every region above it: "Europe, EMEA, Spain" means Spain. */
+export function jobgetherPlace(l = '') {
+  if (/\banywhere\b/i.test(l)) return 'Worldwide';
+  const parts = l.split(/,\s*/), countries = parts.filter(p => parsePlace(p).countries.length); if (countries.length) return countries.join(', ');
+  const regions = parts.filter(p => !/^emea$/i.test(p)); return (regions.length ? regions : parts).join(', ');
+}
+
 /* Every source returns plain job objects. A thrown error only affects that source. */
 export const SOURCES = [
   { id: 'himalayas', name: 'Himalayas', home: 'https://himalayas.app', kind: 'board', async run(cfg) {
@@ -53,14 +71,21 @@ export const SOURCES = [
     const x = await get('https://weworkremotely.com/categories/remote-design-jobs.rss', { json: false });
     return items(x).map(i => { const [company, ...t] = xml(i, 'title').split(': '); const region = xml(i, 'region'), country = xml(i, 'country').replace(/[^\p{L}, ]/gu, ''), text = plain(xml(i, 'description')), hq = text.match(/^Headquarters:\s*(.*)$/m)?.[1] || ''; return { title: title(t.join(': ')), company, url: xml(i, 'link'), workplace: 'remote', location: /\bremote\b/i.test(hq) && !/anywhere|world|global/i.test(hq) ? hq : /anywhere in the world/i.test(region) ? 'Worldwide' : [region, country].filter(Boolean).join(', '), type: xml(i, 'type'), posted: iso(xml(i, 'pubDate')), description: text }; });
   } },
-  { id: 'arbeitnow', name: 'Arbeitnow', home: 'https://www.arbeitnow.com', kind: 'board', async run() {
-    const out = [];
-    for (let p = 1; p <= 12; p++) {
-      const d = await get(`https://www.arbeitnow.com/api/job-board-api?page=${p}`); if (!d.data?.length) break;
-      for (const j of d.data) if (wanted(j.title)) out.push({ title: title(j.title), company: decode(j.company_name), url: j.url, workplace: j.remote ? 'remote' : null, location: parsePlace(j.location).countries.length ? j.location : `${j.location || ''}, Germany`.replace(/^, /, ''), type: j.job_types?.[0], posted: iso(j.created_at), description: plain(j.description) });
-      if (!d.links?.next) break; await sleep(700);
-    }
-    return out;
+  { id: 'arbeitnow', name: 'Arbeitnow (Germany, UK, Netherlands, France)', home: 'https://www.arbeitnow.com', kind: 'board', async run() {
+    const sites = [['www.arbeitnow.com', 'Germany', 12], ['www.arbeitnow.co.uk', 'United Kingdom', 8], ['www.arbeitnow.nl', 'Netherlands', 8], ['www.arbeitnow.fr', 'France', 8]], failed = [];
+    const all = await Promise.all(sites.map(async ([host, country, pages]) => {
+      const out = [];
+      try {
+        for (let p = 1; p <= pages; p++) {
+          const d = await get(`https://${host}/api/job-board-api?page=${p}`); if (!d.data?.length) break;
+          for (const j of d.data) if (wanted(j.title)) out.push({ title: title(j.title), company: decode(j.company_name), url: j.url, workplace: j.remote ? 'remote' : null, location: parsePlace(j.location).countries.length ? j.location : `${j.location || ''}, ${country}`.replace(/^, /, ''), type: j.job_types?.[0], posted: iso(j.created_at), description: plain(j.description) });
+          if (!d.links?.next) break; await sleep(700);
+        }
+      } catch (e) { failed.push(`${country} (${e.message})`); }
+      return out;
+    }));
+    if (failed.length === sites.length) throw new Error(`no site answered: ${failed[0]}`);
+    return Object.assign(all.flat(), { note: failed.length ? `Missing: ${failed.join(', ')}` : undefined });
   } },
   { id: 'workingnomads', name: 'Working Nomads', home: 'https://www.workingnomads.com', kind: 'board', async run() {
     const d = await get('https://www.workingnomads.com/api/exposed_jobs/');
@@ -96,6 +121,41 @@ export const SOURCES = [
   { id: 'workwithindies', name: 'Work With Indies', home: 'https://www.workwithindies.com', kind: 'board', games: true, async run() {
     const x = await get('https://workwithindies.com/careers/rss.xml', { json: false });
     return items(x).map(i => { const m = xml(i, 'title').match(/^(.*?) is hiring (?:an? )?(.*?) to work from (.*)$/); return m && { title: title(m[2]), company: m[1], url: xml(i, 'link'), workplace: /anywhere|remote/i.test(m[3]) ? 'remote' : null, location: /^anywhere$/i.test(m[3]) ? 'Worldwide' : m[3], posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')) }; }).filter(Boolean);
+  } },
+  // Both Tunisian sites publish a full list of open ads (one line each) plus a text version of every ad, made for automatic reading.
+  { id: 'tanitjobs', name: 'TanitJobs (Tunisia)', home: 'https://www.tanitjobs.com', kind: 'board', async run() {
+    const x = await get('https://www.tanitjobs.com/llms-full.txt', { json: false });
+    const list = x.split('\n').filter(l => /^- .* \| https:\/\/www\.tanitjobs\.com\/job\//.test(l)).map(l => { const [t, company, city, type, posted, url, md, mode = ''] = l.slice(2).split(' | ').map(v => v.trim()); return { t, company, city, type, posted, url, md, mode }; });
+    if (list.length < 50) throw new Error('the list of ads has a new format');
+    return tunisian(list, 'https://www.tanitjobs.com/offres-md/');
+  } },
+  { id: 'keejob', name: 'Keejob (Tunisia)', home: 'https://www.keejob.com', kind: 'board', async run() {
+    const x = await get('https://www.keejob.com/llms-full.txt', { json: false });
+    const list = [...x.matchAll(/^- \[(.+?)\]\((https:\/\/www\.keejob\.com\/offres-emploi\/[^)]+)\.md\): (.*)$/gm)].map(([, t, base, rest]) => { const [company, city, type, mode = '', date = ''] = rest.replace(/\\/g, '').split(' · '); return { t, company, city, type, mode, posted: date.replace(/\D*(\d{4}-\d\d-\d\d).*/, '$1'), url: base + '/', md: base + '.md' }; });
+    if (list.length < 50) throw new Error('the list of ads has a new format');
+    return tunisian(list, 'https://www.keejob.com/offres-emploi/');
+  } },
+  { id: 'jobgether', name: 'Jobgether', home: 'https://jobgether.com', kind: 'board', async run(cfg) {
+    const seen = new Map();
+    for (const keyword of cfg.jobgetherQueries) for (const where of ['tunisia', 'anywhere']) {
+      const d = await get(`https://jobgether.com/astroapi/ai/jobs.json?${new URLSearchParams({ keyword, locations: where, limit: 25, sort: 'date', postedWithin: 60 })}`);
+      for (const j of d.jobs || []) seen.set(j.id, j);
+      await sleep(1500);
+    }
+    return [...seen.values()].map(j => { const m = (j.salaryRange || '').match(/^(\d+)-(\d+) ([A-Z]{3})$/); return { title: title(j.title), company: j.company, url: j.url, workplace: 'remote', location: jobgetherPlace(j.location), type: j.contractType, salary: m ? makeSalary(+m[1], +m[2], m[3]) : null, posted: iso(j.postedAt), description: '' }; });
+  } },
+  { id: 'jobtech', name: 'Platsbanken (Sweden)', home: 'https://arbetsformedlingen.se/platsbanken/', kind: 'board', async run() {
+    const seen = new Map();
+    for (const q of ['ux designer', 'ui designer', 'product designer', 'interaktionsdesigner', 'game artist']) { for (const j of (await get(`https://jobsearch.api.jobtechdev.se/search?q=${encodeURIComponent(q)}&limit=60&sort=pubdate-desc`)).hits) seen.set(j.id, j); await sleep(400); }
+    return [...seen.values()].filter(j => !j.removed && wanted(j.headline, j.description?.text)).map(j => ({ title: title(j.headline), company: j.employer?.name, url: j.webpage_url, applyUrl: j.application_details?.url, workplace: place(null, `${j.headline} ${j.workplace_model?.label || ''}`), location: [j.workplace_address?.municipality, 'Sweden'].filter(Boolean).join(', '), type: j.working_hours_type?.label, posted: iso(j.publication_date), description: plain(j.description?.text) }));
+  } },
+  { id: 'rwfa', name: 'Real Work From Anywhere', home: 'https://www.realworkfromanywhere.com', kind: 'board', async run() {
+    const x = await get('https://www.realworkfromanywhere.com/rss.xml', { json: false });
+    return items(x).map(i => { const company = xml(i, 'author'), t = xml(i, 'title'); return { title: title(t.endsWith(` at ${company}`) ? t.slice(0, -company.length - 4) : t), company, url: xml(i, 'link'), workplace: 'remote', location: 'Worldwide', posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')) }; });
+  } },
+  { id: 'remote1st', name: 'Remote1st (Europe)', home: 'https://www.remote1stjobs.com', kind: 'board', async run() {
+    const x = await get('https://www.remote1stjobs.com/jobs.rss', { json: false });
+    return items(x).map(i => ({ title: title(xml(i, 'title')), company: xml(i, 'author'), url: xml(i, 'link'), workplace: 'remote', location: xml(i, 'location'), payText: xml(i, 'salary'), posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')).replace(/View this job and apply on Remote1st\s*$/, '') }));
   } },
   { id: 'adzuna', name: 'Adzuna', home: 'https://www.adzuna.com', kind: 'board', needs: ['ADZUNA_APP_ID', 'ADZUNA_APP_KEY'], async run(cfg) {
     const out = [];

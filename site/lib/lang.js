@@ -3,6 +3,7 @@ const STOP = {
   en: /\b(the|and|you|with|for|our|will|are|your|of|to)\b/g, de: /\b(und|die|der|wir|mit|fur|du|ein|eine|deine|das|bei|ist|zu)\b/g,
   fr: /\b(les|des|vous|nous|et|pour|une|dans|avec|votre|est|du|la)\b/g, es: /\b(los|las|para|con|una|que|en|tu|del|por|y)\b/g,
   it: /\b(gli|della|per|con|una|che|di|il|nel|sono|e)\b/g, nl: /\b(het|een|van|voor|jij|wij|met|je|en|ons|zijn)\b/g,
+  sv: /\b(och|att|som|det|ar|vi|dig|pa|av|inom|till|med|ett|dina|hos)\b/g, da: /\b(og|at|til|vi|af|som|dig|pa|med|er|vores|hos|ikke)\b/g,
   pl: /\b(oraz|sie|do|na|jest|dla|w|z|i|nie|pracy)\b/g, pt: /\b(voce|para|com|uma|que|dos|em|nao|os|as|do)\b/g
 };
 export function detectLang(text) {
