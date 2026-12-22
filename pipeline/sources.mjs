@@ -1,0 +1,173 @@
+import { plain, decode } from './lib/text.mjs';
+import { makeSalary } from './lib/salary.mjs';
+import { classifyRole } from './lib/roles.mjs';
+import { readSignals, parsePlace } from './lib/geo.mjs';
+
+const UA = 'job-radar (+https://github.com/mightyartz27-gif/job-radar; personal job search)';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+export async function get(url, { json = true, tries = 3, ...opt } = {}) {
+  for (let i = 1; ; i++) {
+    let res, err;
+    try { res = await fetch(url, { ...opt, headers: { 'user-agent': UA, accept: json ? 'application/json' : '*/*', ...opt.headers }, signal: AbortSignal.timeout(30000) }); } catch (e) { err = e; }
+    if (res?.ok) return json ? res.json() : res.text();
+    const status = res?.status, wait = Math.min(+(res?.headers.get('retry-after')) || i * 3, 30);
+    if (i >= tries || (status && status < 500 && status !== 429)) throw new Error(status ? `HTTP ${status}` : (err?.cause?.code || err?.name || 'network error'));
+    await sleep(wait * 1000);
+  }
+}
+const iso = d => { if (!d) return null; const t = typeof d === 'number' ? new Date(d < 1e12 ? d * 1000 : d) : new Date(d); return isNaN(t) ? null : t.toISOString(); };
+const place = (remote, text = '') => remote === true ? 'remote' : /\bhybrid\b/i.test(text) ? 'hybrid' : /\bremote\b/i.test(text) ? 'remote' : null;
+const xml = (item, tag) => { const m = item.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)); return m ? decode(m[1].replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '')).trim() : ''; };
+const items = x => x.split(/<item>/).slice(1);
+const wanted = (t, d) => !!classifyRole(t, d);
+const title = s => decode(String(s || '')).replace(/\s+/g, ' ').trim();
+
+async function pool(list, n, fn) { const out = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k], k); } })); return out; }
+const nice = s => s.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+/* Every source returns plain job objects. A thrown error only affects that source. */
+export const SOURCES = [
+  { id: 'himalayas', name: 'Himalayas', home: 'https://himalayas.app', kind: 'board', async run(cfg) {
+    const seen = new Map();
+    for (const q of cfg.himalayasQueries) for (const extra of ['&worldwide=true', `&country=${cfg.homeCountry}`, '&country=DE', '&country=FR', '&country=AE', '']) {
+      const d = await get(`https://himalayas.app/jobs/api/search?q=${encodeURIComponent(q)}&sort=recent${extra}`);
+      for (const j of d.jobs || []) if (!j.expiryDate || j.expiryDate * 1000 > Date.now()) seen.set(j.guid, j);
+      await sleep(350);
+    }
+    return [...seen.values()].map(j => ({ title: title(j.title), company: j.companyName, url: j.applicationLink, workplace: 'remote', location: (j.locationRestrictions || []).length ? '' : 'Worldwide', allowedCountries: j.locationRestrictions || [], salary: makeSalary(j.minSalary, j.maxSalary, j.currency, { annual: 'year', hourly: 'hour', monthly: 'month' }[j.salaryPeriod] || 'year'), type: j.employmentType, posted: iso(j.pubDate), description: plain(j.description) }));
+  } },
+  { id: 'remotive', name: 'Remotive', home: 'https://remotive.com', kind: 'board', async run() {
+    const d = await get('https://remotive.com/api/remote-jobs?category=design');
+    return d.jobs.map(j => ({ title: title(j.title), company: j.company_name, url: j.url, workplace: 'remote', location: j.candidate_required_location, type: j.job_type?.replace('_', ' '), posted: iso(j.publication_date + 'Z'), description: plain(j.description), payText: j.salary }));
+  } },
+  { id: 'remoteok', name: 'Remote OK', home: 'https://remoteok.com', kind: 'board', async run() {
+    const seen = new Map();
+    for (const u of ['https://remoteok.com/api', 'https://remoteok.com/api?tag=design', 'https://remoteok.com/api?tag=ux']) { for (const j of await get(u)) if (j.id) seen.set(j.id, j); await sleep(1500); }
+    return [...seen.values()].map(j => ({ title: title(j.position), company: decode(j.company), url: j.url, workplace: 'remote', location: j.location, salary: makeSalary(j.salary_min, j.salary_max, 'USD'), posted: iso(j.date), description: plain(j.description) }));
+  } },
+  { id: 'jobicy', name: 'Jobicy', home: 'https://jobicy.com', kind: 'board', async run() {
+    const d = await get('https://jobicy.com/api/jobs?count=100&industry=design-multimedia');
+    return d.jobs.map(j => ({ title: title(j.jobTitle), company: decode(j.companyName), url: j.url, workplace: 'remote', location: j.jobGeo === 'Anywhere' ? 'Worldwide' : j.jobGeo, type: [].concat(j.jobType)[0], salary: makeSalary(j.salaryMin ?? j.annualSalaryMin, j.salaryMax ?? j.annualSalaryMax, j.salaryCurrency, { hourly: 'hour', monthly: 'month' }[j.salaryPeriod] || 'year'), posted: iso(j.pubDate), description: plain(j.jobDescription) }));
+  } },
+  { id: 'wwr', name: 'We Work Remotely', home: 'https://weworkremotely.com', kind: 'board', async run() {
+    const x = await get('https://weworkremotely.com/categories/remote-design-jobs.rss', { json: false });
+    return items(x).map(i => { const [company, ...t] = xml(i, 'title').split(': '); const region = xml(i, 'region'), country = xml(i, 'country').replace(/[^\p{L}, ]/gu, ''), text = plain(xml(i, 'description')), hq = text.match(/^Headquarters:\s*(.*)$/m)?.[1] || ''; return { title: title(t.join(': ')), company, url: xml(i, 'link'), workplace: 'remote', location: /\bremote\b/i.test(hq) && !/anywhere|world|global/i.test(hq) ? hq : /anywhere in the world/i.test(region) ? 'Worldwide' : [region, country].filter(Boolean).join(', '), type: xml(i, 'type'), posted: iso(xml(i, 'pubDate')), description: text }; });
+  } },
+  { id: 'arbeitnow', name: 'Arbeitnow', home: 'https://www.arbeitnow.com', kind: 'board', async run() {
+    const out = [];
+    for (let p = 1; p <= 12; p++) {
+      const d = await get(`https://www.arbeitnow.com/api/job-board-api?page=${p}`); if (!d.data?.length) break;
+      for (const j of d.data) if (wanted(j.title)) out.push({ title: title(j.title), company: decode(j.company_name), url: j.url, workplace: j.remote ? 'remote' : null, location: parsePlace(j.location).countries.length ? j.location : `${j.location || ''}, Germany`.replace(/^, /, ''), type: j.job_types?.[0], posted: iso(j.created_at), description: plain(j.description) });
+      if (!d.links?.next) break; await sleep(700);
+    }
+    return out;
+  } },
+  { id: 'workingnomads', name: 'Working Nomads', home: 'https://www.workingnomads.com', kind: 'board', async run() {
+    const d = await get('https://www.workingnomads.com/api/exposed_jobs/');
+    return d.map(j => ({ title: title(j.title), company: j.company_name, url: j.url, workplace: 'remote', location: /^(anywhere|worldwide)$/i.test(j.location) ? 'Worldwide' : j.location, posted: iso(j.pub_date), description: plain(j.description) }));
+  } },
+  { id: 'uxjobs', name: 'UX Jobs', home: 'https://jobs.uxjobs.io', kind: 'board', async run(cfg) {
+    const seen = new Map();
+    for (const f of ['latest', 'remote', 'senior-remote']) for (const j of (await get(`https://jobs.uxjobs.io/api/export/partner/${f}.json`)).jobs) seen.set(j.url.split('?')[0], j);
+    const rpc = async (name, args) => {
+      const t = await get('https://mcp.uxjobs.io/mcp', { json: false, method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) });
+      const r = JSON.parse(t.includes('data:') ? t.split('data:').at(-1) : t).result; return r.structuredContent || JSON.parse(r.content[0].text);
+    };
+    for (const a of [...cfg.uxJobsCountries.map(country => ({ country })), { remote_from: 'Anywhere' }, { query: 'game' }, { query: 'visa sponsorship' }]) { for (const j of (await rpc('search_jobs', { limit: 50, posted_within_days: 45, ...a })).results || []) seen.set(j.url.split('?')[0], j); await sleep(300); }
+    // Ask for the employer's own apply link once per listing; later runs reuse the answer.
+    const todo = [...seen.keys()].filter(u => !cfg.cache.apply[u]).slice(0, 400);
+    await pool(todo, 4, async u => { try { const r = await rpc('get_job', { id: seen.get(u).id }); cfg.cache.apply[u] = { apply: r.apply_url || null, note: readSignals((r.description_excerpt || '').split(/\n\n.* is hiring /)[0]) }; } catch { /* tried again next run */ } });
+    for (const u of Object.keys(cfg.cache.apply)) if (!seen.has(u)) delete cfg.cache.apply[u];
+    for (const [u, { apply }] of Object.entries(cfg.cache.apply)) {
+      const b = boardOf(apply); if (!b) continue;
+      const list = cfg.boards[b[0]] ||= []; if (!list.some(x => x.toLowerCase() === b[1].toLowerCase())) { list.push(b[1]); (cfg.cache.boards[b[0]] ||= []).push(b[1]); cfg.names[b[1]] ??= seen.get(u).company; }
+      cfg.cache.names[b[1]] ??= seen.get(u).company;
+    }
+    return [...seen.entries()].map(([url, j]) => ({ title: title(j.title), company: j.company, url, applyUrl: cfg.cache.apply[url]?.apply, signals: cfg.cache.apply[url]?.note, workplace: j.workplace || (j.remote ? 'remote' : null), location: j.remote_from?.includes('Anywhere') || /^anywhere$/i.test(j.location) ? 'Worldwide' : [j.location, j.country_name || (j.country && new Intl.DisplayNames(['en'], { type: 'region' }).of(j.country))].filter(Boolean).join(', '), type: j.employment_type, payText: j.salary, posted: iso(j.posted_at), description: '' }));
+  } },
+  { id: 'dribbble', name: 'Dribbble', home: 'https://dribbble.com/jobs', kind: 'board', async run() {
+    const x = await get('https://dribbble.com/jobs.rss', { json: false });
+    return items(x).map(i => { const m = xml(i, 'title').match(/^(.*?) is hiring for a position of (.*) in (.*)$/); return m && { title: title(m[2]), company: m[1], url: xml(i, 'link').split('?')[0], workplace: /remote|anywhere/i.test(m[3]) ? 'remote' : null, location: m[3], posted: iso(xml(i, 'pubDate')), description: '' }; }).filter(Boolean);
+  } },
+  { id: 'remotegamejobs', name: 'Remote Game Jobs', home: 'https://remotegamejobs.com', kind: 'board', games: true, async run() {
+    const x = await get('https://remotegamejobs.com/feed.rss', { json: false });
+    return items(x).map(i => { const m = xml(i, 'title').match(/^(.*?) is hiring (?:an? )?(.*?)(?: \(Remote Job\))?$/); return m && { title: title(m[2]), company: m[1], url: xml(i, 'link'), workplace: 'remote', location: 'Remote', posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')) }; }).filter(Boolean);
+  } },
+  { id: 'workwithindies', name: 'Work With Indies', home: 'https://www.workwithindies.com', kind: 'board', games: true, async run() {
+    const x = await get('https://workwithindies.com/careers/rss.xml', { json: false });
+    return items(x).map(i => { const m = xml(i, 'title').match(/^(.*?) is hiring (?:an? )?(.*?) to work from (.*)$/); return m && { title: title(m[2]), company: m[1], url: xml(i, 'link'), workplace: /anywhere|remote/i.test(m[3]) ? 'remote' : null, location: /^anywhere$/i.test(m[3]) ? 'Worldwide' : m[3], posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')) }; }).filter(Boolean);
+  } },
+  { id: 'adzuna', name: 'Adzuna', home: 'https://www.adzuna.com', kind: 'board', needs: ['ADZUNA_APP_ID', 'ADZUNA_APP_KEY'], async run(cfg) {
+    const out = [];
+    for (const c of cfg.adzunaCountries) for (const what of ['ux designer', 'product designer']) {
+      const d = await get(`https://api.adzuna.com/v1/api/jobs/${c}/search/1?app_id=${process.env.ADZUNA_APP_ID}&app_key=${process.env.ADZUNA_APP_KEY}&results_per_page=50&max_days_old=30&what=${encodeURIComponent(what)}`);
+      for (const j of d.results || []) out.push({ title: title(plain(j.title)), company: j.company?.display_name, url: j.redirect_url, workplace: place(null, j.title + ' ' + j.description), location: `${j.location?.display_name}, ${c.toUpperCase() === 'GB' ? 'UK' : { de: 'Germany', fr: 'France', nl: 'Netherlands' }[c]}`, salary: j.salary_is_predicted === '1' ? null : makeSalary(j.salary_min, j.salary_max, c === 'gb' ? 'GBP' : 'EUR'), posted: iso(j.created), description: plain(j.description) });
+      await sleep(1000);
+    }
+    return out;
+  } },
+  ...['greenhouse', 'lever', 'ashby', 'personio', 'recruitee', 'smartrecruiters', 'workable'].map(ats => ({ id: ats, kind: 'company', after: 'uxjobs', name: { greenhouse: 'Greenhouse company pages', lever: 'Lever company pages', ashby: 'Ashby company pages', personio: 'Personio company pages', recruitee: 'Recruitee company pages', smartrecruiters: 'SmartRecruiters company pages', workable: 'Workable company pages' }[ats], home: { greenhouse: 'https://www.greenhouse.com', lever: 'https://www.lever.co', ashby: 'https://www.ashbyhq.com', personio: 'https://www.personio.com', recruitee: 'https://recruitee.com', smartrecruiters: 'https://www.smartrecruiters.com', workable: 'https://www.workable.com' }[ats], async run(cfg) {
+    const failed = [], list = cfg.boards[ats] || []; if (!list.length) return Object.assign([], { note: 'No companies found yet' });
+    const res = await pool(list, ats === 'workable' ? 1 : 5, async slug => { try { if (ats === 'workable') await sleep(1500); return (await ATS[ats](slug, t => evidence(cfg, cfg.names[slug] || cfg.cache.names[slug] || nice(slug), t))).map(j => ({ company: cfg.names[slug] || cfg.cache.names[slug] || nice(slug), direct: true, ...j })); } catch (e) { failed.push(`${cfg.names[slug] || cfg.cache.names[slug] || nice(slug)} (${e.message})`); return []; } });
+    if (failed.length === list.length) throw new Error(`no company page answered: ${failed[0]}`);
+    return Object.assign(res.flat(), { note: failed.length ? `${list.length - failed.length} of ${list.length} companies answered. Missing: ${failed.slice(0, 4).join(', ')}` : `${list.length} companies` });
+  } }))
+];
+
+const ATS = {
+  async greenhouse(slug, ad) {
+    const { jobs } = await get(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`);
+    return jobs.map(d => { const loc = d.location?.name || '', description = plain(d.content); ad({ title: d.title, location: loc, description }); return wanted(d.title, description) && { ...(d.company_name && d.company_name.length < 40 ? { company: title(d.company_name) } : {}), title: title(d.title), url: d.absolute_url, location: loc, workplace: place(null, loc), posted: iso(d.first_published || d.updated_at), description }; }).filter(Boolean);
+  },
+  async personio(host, ad) {
+    const x = await get(`https://${host}/xml?language=en`, { json: false });
+    return x.split(/<position>/).slice(1).map(p => {
+      const description = [...p.matchAll(/<jobDescription>([\s\S]*?)<\/jobDescription>/g)].map(m => `${xml(m[1], 'name')}\n${plain(xml(m[1], 'value'))}`).join('\n\n');
+      const offices = [...new Set([...p.matchAll(/<office>([\s\S]*?)<\/office>/g)].map(m => decode(m[1])))].join('; '), t = title(xml(p, 'name'));
+      ad({ title: t, location: offices, description });
+      return wanted(t, description) && { title: t, url: `https://${host}/job/${xml(p, 'id')}`, location: offices, workplace: place(null, offices), type: xml(p, 'schedule'), posted: iso(xml(p, 'createdAt')), description };
+    }).filter(Boolean);
+  },
+  async recruitee(host, ad) {
+    return (await get(`https://${host}/api/offers/`)).offers.map(j => { const description = plain(`${j.description}\n${j.requirements}`), location = j.location || [j.city, j.country].filter(Boolean).join(', '); ad({ title: j.title, location, description }); return wanted(j.title, description) && { title: title(j.title), url: j.careers_url, applyUrl: j.careers_apply_url, location: [location, j.country].filter(Boolean).join(', '), workplace: j.remote ? 'remote' : j.hybrid ? 'hybrid' : null, posted: iso(j.published_at || j.created_at), description }; }).filter(Boolean);
+  },
+  async lever(slug, ad) {
+    const all = await get(`https://api.lever.co/v0/postings/${slug}?mode=json`).catch(() => get(`https://api.eu.lever.co/v0/postings/${slug}?mode=json`));
+    for (const j of all) ad({ title: j.text, location: j.categories?.location, description: `${j.descriptionPlain}\n${j.additionalPlain || ''}` });
+    return all.filter(j => wanted(j.text, j.descriptionPlain)).map(j => ({ title: title(j.text), url: j.hostedUrl, location: [...new Set([...(j.categories?.allLocations || []), j.categories?.location].filter(Boolean))].join('; ') + (j.country ? `, ${new Intl.DisplayNames(['en'], { type: 'region' }).of(j.country)}` : ''), workplace: { remote: 'remote', hybrid: 'hybrid', onsite: 'onsite', 'on-site': 'onsite' }[j.workplaceType] || null, type: j.categories?.commitment, salary: j.salaryRange ? makeSalary(j.salaryRange.min, j.salaryRange.max, j.salaryRange.currency, /hour/.test(j.salaryRange.interval) ? 'hour' : /month/.test(j.salaryRange.interval) ? 'month' : 'year') : null, posted: iso(j.createdAt), description: [j.descriptionPlain, ...(j.lists || []).map(l => `${l.text}\n${plain(l.content)}`), j.additionalPlain].filter(Boolean).join('\n\n') }));
+  },
+  async ashby(slug, ad) {
+    const { jobs } = await get(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}?includeCompensation=true`);
+    for (const j of jobs) ad({ title: j.title, location: j.location, description: j.descriptionPlain });
+    return jobs.filter(j => j.isListed && wanted(j.title, j.descriptionPlain)).map(j => ({ title: title(j.title), url: j.jobUrl, applyUrl: j.applyUrl, location: [j.location, ...(j.secondaryLocations || []).map(l => l.location), j.address?.postalAddress?.addressCountry].filter(Boolean).join('; '), workplace: { Remote: 'remote', Hybrid: 'hybrid', OnSite: 'onsite' }[j.workplaceType] || (j.isRemote ? 'remote' : null), type: j.employmentType?.replace(/([a-z])([A-Z])/g, '$1 $2'), payText: j.compensation?.scrapeableCompensationSalarySummary || j.compensation?.compensationTierSummary, posted: iso(j.publishedAt), description: plain(j.descriptionHtml) }));
+  },
+  async smartrecruiters(slug) {
+    const all = [];
+    for (let o = 0; o < 1000; o += 100) { const d = await get(`https://api.smartrecruiters.com/v1/companies/${slug}/postings?limit=100&offset=${o}`); all.push(...d.content); if (o + 100 >= d.totalFound) break; }
+    return pool(all.filter(j => wanted(j.name)), 3, async j => { const d = await get(`https://api.smartrecruiters.com/v1/companies/${slug}/postings/${j.id}`); const s = d.jobAd?.sections || {}; return { title: title(d.name), url: d.postingUrl || `https://jobs.smartrecruiters.com/${slug}/${j.id}`, applyUrl: d.applyUrl, location: j.location?.fullLocation || '', workplace: j.location?.remote ? 'remote' : j.location?.hybrid ? 'hybrid' : 'onsite', type: d.typeOfEmployment?.label, posted: iso(d.releasedDate), description: ['companyDescription', 'jobDescription', 'qualifications', 'additionalInformation'].map(k => s[k]?.text && `${s[k].title || ''}\n${plain(s[k].text)}`).filter(Boolean).join('\n\n') }; });
+  },
+  async workable(slug) {
+    const d = await get(`https://apply.workable.com/api/v1/widget/accounts/${slug}?details=true`);
+    return d.jobs.filter(j => wanted(j.title, plain(j.description))).map(j => ({ ...(d.name ? { company: d.name } : {}), title: title(j.title), url: j.url, applyUrl: j.application_url, location: [j.city, j.state, j.country].filter(Boolean).join(', '), workplace: j.telecommuting ? 'remote' : null, type: j.employment_type, posted: iso(j.published_on), description: plain(j.description) }));
+  }
+};
+
+/** Remembers, per company and country, an ad in which the company says it helps with visas. */
+function evidence(cfg, company, ad) {
+  if (!/visa|sponsor|work permit/i.test(ad.description || '')) return;
+  const sig = readSignals(ad.description); if (!sig.sponsor?.ok) return;
+  for (const c of parsePlace(ad.location).countries) (cfg.companySponsors[company] ||= {})[c] ??= { says: sig.sponsor.says, title: title(ad.title) };
+}
+/** Employer apply link -> [system, company id] when that system has a public jobs feed. */
+export function boardOf(url) {
+  let u; try { u = new URL(url); } catch { return null; }
+  const h = u.hostname, first = decodeURIComponent(u.pathname.split('/')[1] || '');
+  if (/^(job-)?boards(\.eu)?\.greenhouse\.io$/.test(h) && first && first !== 'embed') return ['greenhouse', first];
+  if (/^jobs(\.eu)?\.lever\.co$/.test(h) && first) return ['lever', first];
+  if (h === 'jobs.ashbyhq.com' && first) return ['ashby', first];
+  if (h === 'jobs.smartrecruiters.com' && first) return ['smartrecruiters', first];
+  if (h === 'apply.workable.com' && first && first !== 'j') return ['workable', first];
+  if (/\.jobs\.personio\.(com|de)$/.test(h)) return ['personio', h];
+  if (/\.recruitee\.com$/.test(h)) return ['recruitee', h];
+  return null;
+}

@@ -1,0 +1,233 @@
+{
+ "updated": "2026-12-22T15:42:55.613Z",
+ "sources": [
+  {
+   "id": "adzuna",
+   "name": "Adzuna",
+   "home": "https://www.adzuna.com",
+   "kind": "board",
+   "state": "off",
+   "note": "Needs a free key: ADZUNA_APP_ID, ADZUNA_APP_KEY",
+   "found": 0,
+   "kept": 0
+  },
+  {
+   "id": "arbeitnow",
+   "name": "Arbeitnow",
+   "home": "https://www.arbeitnow.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 37,
+   "kept": 35,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 11407
+  },
+  {
+   "id": "ashby",
+   "name": "Ashby company pages",
+   "home": "https://www.ashbyhq.com",
+   "kind": "company",
+   "state": "ok",
+   "found": 241,
+   "kept": 228,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 4322,
+   "note": "101 companies"
+  },
+  {
+   "id": "dribbble",
+   "name": "Dribbble",
+   "home": "https://dribbble.com/jobs",
+   "kind": "board",
+   "state": "ok",
+   "found": 34,
+   "kept": 4,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 243
+  },
+  {
+   "id": "greenhouse",
+   "name": "Greenhouse company pages",
+   "home": "https://www.greenhouse.com",
+   "kind": "company",
+   "state": "ok",
+   "found": 216,
+   "kept": 194,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 5329,
+   "note": "93 companies"
+  },
+  {
+   "id": "himalayas",
+   "name": "Himalayas",
+   "home": "https://himalayas.app",
+   "kind": "board",
+   "state": "ok",
+   "found": 189,
+   "kept": 73,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 14961
+  },
+  {
+   "id": "jobicy",
+   "name": "Jobicy",
+   "home": "https://jobicy.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 29,
+   "kept": 9,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 378
+  },
+  {
+   "id": "lever",
+   "name": "Lever company pages",
+   "home": "https://www.lever.co",
+   "kind": "company",
+   "state": "ok",
+   "found": 24,
+   "kept": 17,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 3614,
+   "note": "28 companies"
+  },
+  {
+   "id": "personio",
+   "name": "Personio company pages",
+   "home": "https://www.personio.com",
+   "kind": "company",
+   "state": "ok",
+   "found": 13,
+   "kept": 8,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 1616,
+   "note": "12 companies"
+  },
+  {
+   "id": "recruitee",
+   "name": "Recruitee company pages",
+   "home": "https://recruitee.com",
+   "kind": "company",
+   "state": "ok",
+   "found": 36,
+   "kept": 27,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 2269,
+   "note": "16 companies"
+  },
+  {
+   "id": "remotegamejobs",
+   "name": "Remote Game Jobs",
+   "home": "https://remotegamejobs.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 33,
+   "kept": 3,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 746
+  },
+  {
+   "id": "remoteok",
+   "name": "Remote OK",
+   "home": "https://remoteok.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 160,
+   "kept": 4,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 5852
+  },
+  {
+   "id": "remotive",
+   "name": "Remotive",
+   "home": "https://remotive.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 13,
+   "kept": 0,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 118
+  },
+  {
+   "id": "smartrecruiters",
+   "name": "SmartRecruiters company pages",
+   "home": "https://www.smartrecruiters.com",
+   "kind": "company",
+   "state": "ok",
+   "found": 73,
+   "kept": 64,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 10408,
+   "note": "31 companies"
+  },
+  {
+   "id": "uxjobs",
+   "name": "UX Jobs",
+   "home": "https://jobs.uxjobs.io",
+   "kind": "board",
+   "state": "ok",
+   "found": 556,
+   "kept": 433,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 11774
+  },
+  {
+   "id": "wwr",
+   "name": "We Work Remotely",
+   "home": "https://weworkremotely.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 36,
+   "kept": 13,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 136
+  },
+  {
+   "id": "workwithindies",
+   "name": "Work With Indies",
+   "home": "https://www.workwithindies.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 100,
+   "kept": 7,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 390
+  },
+  {
+   "id": "workable",
+   "name": "Workable company pages",
+   "home": "https://www.workable.com",
+   "kind": "company",
+   "state": "ok",
+   "found": 86,
+   "kept": 85,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 37387,
+   "note": "20 of 21 companies answered. Missing: Playhera (HTTP 404)"
+  },
+  {
+   "id": "workingnomads",
+   "name": "Working Nomads",
+   "home": "https://www.workingnomads.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 39,
+   "kept": 0,
+   "lastOk": "2026-12-22T15:42:55.613Z",
+   "ms": 361
+  }
+ ],
+ "registers": {
+  "uk": 124794,
+  "nl": 12457,
+  "notes": []
+ },
+ "history": [
+  {
+   "at": "2026-12-22T15:42:55.613Z",
+   "total": 815,
+   "fresh": 0,
+   "open": 125
+  }
+ ]
+}

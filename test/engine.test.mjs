@@ -1,0 +1,91 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { eligibility, parsePlace } from '../pipeline/lib/geo.mjs';
+import { classifyRole, seniority, yearsRequired } from '../pipeline/lib/roles.mjs';
+import { salaryFromText } from '../pipeline/lib/salary.mjs';
+import { languageNeeds, detectLang } from '../pipeline/lib/lang.mjs';
+import { plain, titleKey } from '../pipeline/lib/text.mjs';
+const el = (location, workplace, description = '', x = {}) => eligibility({ location, workplace, description, ...x }).cls;
+
+test('remote alone is never worldwide', () => {
+  assert.equal(el('Remote', 'remote'), 'unclear');
+  assert.equal(el('Remote - US', 'remote'), 'regional');
+  assert.equal(el('Remote, Europe', 'remote'), 'regional');
+  assert.equal(el('Anywhere in the US', 'remote'), 'regional');
+  assert.equal(el('Germany', 'remote'), 'regional');
+});
+test('worldwide and regions that include Tunisia', () => {
+  assert.equal(el('Worldwide', 'remote'), 'worldwide');
+  assert.equal(el('Anywhere in the World', 'remote'), 'worldwide');
+  assert.equal(el('Remote - EMEA', 'remote'), 'international');
+  assert.equal(el('', 'remote', '', { allowedCountries: ['Tunisia', 'France', 'Germany'] }), 'international');
+  assert.equal(el('', 'remote', '', { allowedCountries: [] }), 'worldwide');
+  assert.equal(el('Tunis, Tunisia', 'onsite'), 'local');
+});
+test('a residence rule in the text beats a worldwide label', () => {
+  assert.equal(el('Worldwide', 'remote', 'Candidates must be based in the United States.'), 'regional');
+  assert.equal(el('Remote', 'remote', 'You must be located in the EU or the UK to be considered.'), 'regional');
+});
+test('visa and relocation wording', () => {
+  assert.equal(el('Berlin, Germany', 'hybrid', 'We offer visa sponsorship and a relocation package.'), 'sponsor');
+  assert.equal(el('Berlin, Germany', 'hybrid', 'Relocation support to Berlin is available.'), 'relocation');
+  assert.equal(el('Berlin, Germany', 'hybrid', 'We are unable to sponsor visas for this role.'), 'restricted');
+  assert.equal(el('London, UK', 'onsite', 'You must have the right to work in the UK.'), 'restricted');
+  assert.equal(el('London, UK', 'onsite', 'We do not offer relocation assistance. Visa sponsorship is not available.'), 'restricted');
+  assert.equal(el('Austin, TX', 'onsite', 'Must be authorized to work in the United States without sponsorship.'), 'restricted');
+  assert.equal(el('Berlin', 'onsite', 'Great team and snacks.'), 'unclear');
+});
+test('wording that is not an offer', () => {
+  assert.equal(el('Amsterdam', 'onsite', 'We can sponsor visas, if you are already based in the Netherlands.'), 'restricted');
+  assert.equal(el('Singapore', 'onsite', 'Work with card schemes including Visa or Mastercard and BIN sponsorship support.'), 'unclear');
+  assert.equal(el('San Mateo, CA', 'onsite', 'The Company may not be able to employ candidates for this role who require work authorization sponsorship.'), 'restricted');
+  assert.equal(el('Worldwide', 'remote', 'If you are a California resident, we may collect information.'), 'worldwide');
+  assert.equal(el('Cape Town, South Africa', 'remote'), 'regional');
+  assert.equal(el('Dubai', 'onsite', 'Join our team.'), 'able');
+  assert.equal(el('London', 'onsite', 'Join our team.', { licensed: { GB: 'Example Ltd' } }), 'able');
+});
+test('places', () => {
+  assert.deepEqual(parsePlace('Germany').countries, ['DE']);
+  assert.deepEqual(parsePlace('Austin, TX').countries, ['US']);
+  assert.deepEqual(parsePlace('Nashville, TN').countries, ['US']);
+  assert.deepEqual(parsePlace('Berlin, DE').countries, ['DE']);
+  assert.deepEqual(parsePlace('CA - Canada').countries, ['CA']);
+  assert.deepEqual(parsePlace('Atlanta, Georgia').countries, ['US']);
+  assert.deepEqual(parsePlace('join us in Dubai').countries, ['AE']);
+});
+test('roles', () => {
+  const c = (t, d) => classifyRole(t, d)?.category ?? null;
+  assert.equal(c('Senior UX/UI Designer (m/w/d)'), 'ux-ui');
+  assert.equal(c('Senior Product Designer, Payments'), 'product');
+  assert.equal(c('UI/UX Artist - Paper.io 2'), 'game-ui');
+  assert.equal(c('Senior UX Designer, Marketing'), 'ux');
+  assert.equal(c('Lead UI Designer'), 'ui');
+  assert.equal(c('Senior Frontend Engineer, Discovery UX'), null);
+  assert.equal(c('Software Engineering Manager, Engine UI'), null);
+  assert.equal(c('Sound Designer'), null);
+  assert.equal(c('Mechanical Designer'), null);
+  assert.equal(c('Director, Product Management - Design Systems'), null);
+  assert.equal(c('Product Designer', 'You will design furniture in SolidWorks and work with injection moulding suppliers. '.repeat(6)), null);
+  assert.equal(c('Senior Designer', 'Figma. UX. UI. User flows. Wireframes and usability.'), 'ux-ui');
+  assert.equal(c('Web Designer (Part time)'), 'web');
+  assert.equal(seniority('Senior Product Designer'), 'senior'); assert.equal(seniority('UI/UX Designer [Stage PFE]'), 'intern');
+  assert.equal(yearsRequired('You have 5+ years of experience in product design.'), 5);
+  assert.equal(yearsRequired('Founded 12 years ago. We want 3-5 years experience designing apps.'), 3);
+});
+test('salary', () => {
+  const s = t => { const r = salaryFromText(t); return r && [r.min, r.max, r.cur, r.per]; };
+  assert.deepEqual(s('Pay: €65,000 – €80,000 per year'), [65000, 80000, 'EUR', 'year']);
+  assert.deepEqual(s('65.000 € bis 80.000 €'), [65000, 80000, 'EUR', 'year']);
+  assert.deepEqual(s('$120K - $150K'), [120000, 150000, 'USD', 'year']);
+  assert.deepEqual(s('€70-85k gross'), [70000, 85000, 'EUR', 'year']);
+  assert.deepEqual(s('$40 - $60 per hour'), [40, 60, 'USD', 'hour']);
+  assert.equal(s('We raised $20 - $30 million'), null); assert.equal(s('10-15 people'), null);
+});
+test('languages', () => {
+  assert.equal(languageNeeds('Fluent German and English skills are required.')[0].level, 'required');
+  assert.equal(languageNeeds('German is a plus.')[0].level, 'plus');
+  assert.equal(detectLang('Wir suchen eine Person, die mit uns die Produkte gestaltet und für das Team arbeitet. '.repeat(4)), 'de');
+});
+test('text', () => {
+  assert.equal(plain('&lt;p&gt;Hi &amp;amp; bye&lt;/p&gt;&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;/ul&gt;'), 'Hi & bye\n\n• One');
+  assert.equal(titleKey('Sr. UX Designer (m/w/d)'), titleKey('Senior UX Designer'));
+});

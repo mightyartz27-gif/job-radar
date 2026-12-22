@@ -1,0 +1,39 @@
+name: Search and publish
+on:
+  schedule:
+    - cron: '23 5 * * *'
+    - cron: '23 15 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: radar, cancel-in-progress: false }
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm test
+      - name: Search for jobs
+        if: github.event_name != 'push'
+        run: npm run search
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      - name: Save results
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "job-radar"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data pipeline/cache.json
+          git diff --cached --quiet || git commit -m "Update jobs"
+          git pull --rebase origin main && git push
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5
