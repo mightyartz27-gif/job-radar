@@ -41,7 +41,8 @@ export function score(j, p) {
   if (need) { total -= 22; notes.push({ bad: true, t: `Asks for strong ${LANGS[need.lang]}: “${need.says}”` }); blocked ??= `Asks for strong ${LANGS[need.lang]}.`; }
   else if (j.lang && j.lang !== 'en' && !p.speaks.includes(j.lang)) { total -= 16; notes.push({ bad: true, t: `The ad is written in ${LANGS[j.lang] || 'another language'}, so the team may not work in English.` }); }
   if (j.years > p.years) notes.push({ bad: j.years > p.years + 1, t: `Asks for ${j.years}+ years. You have ${p.years}+.` });
-  if (['principal', 'director', 'manager'].includes(j.level)) notes.push({ bad: true, t: `${LEVELS[j.level]} level is above your current title.` });
+  if (['director', 'manager'].includes(j.level)) { total -= 18; notes.push({ bad: true, t: 'This job is about managing other designers. Your profile does not show people management.' }); }
+  if (j.level === 'principal') notes.push({ bad: true, t: `${LEVELS[j.level]} level is above your current title.` });
   if (j.level === 'junior') notes.push({ bad: true, t: 'Junior level is below your experience.' });
   if (j.countries.includes('DE') && eur != null && j.salary.cur === 'EUR' && j.salary.max * ({ month: 12, hour: 1800 }[j.salary.per] || 1) < p.blueCard) notes.push({ bad: true, t: `Pay is below €${p.blueCard.toLocaleString('en')}, the standard EU Blue Card minimum in Germany from 1 January 2027.` });
   if (!j.hasText) notes.push({ t: 'Only the title and basic facts are available here. Read the full ad before you apply.' });
