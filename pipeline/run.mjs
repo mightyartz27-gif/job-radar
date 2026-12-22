@@ -1,12 +1,8 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.mjs';
-import { classifyRole, seniority, yearsRequired } from './lib/roles.mjs';
-import { eligibility, parsePlace } from './lib/geo.mjs';
-import { salaryFromText } from './lib/salary.mjs';
-import { detectLang, languageNeeds } from './lib/lang.mjs';
-import { findSkills } from './lib/skills.mjs';
-import { loadRegisters, legalKey } from './lib/registers.mjs';
-import { fold, hash, companyKey, titleKey, clip } from './lib/text.mjs';
+import { analyse } from '../site/lib/analyse.js';
+import { loadRegisters, legalKey } from './registers.mjs';
+import { fold, companyKey, titleKey } from '../site/lib/text.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'pipeline/config.json')));
@@ -20,40 +16,15 @@ for (const [k, v] of Object.entries(cfg.cache.boards)) cfg.boards[k] = [...new S
 cfg.companySponsors = {};
 const only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',');
 
-const TOPICS = {
-  gaming: /\b(video ?games?|mobile games?|game (studio|development|industry|ui|ux|design)|gamers?|esports|unity|unreal|gameplay|players?)\b/g, social: /\b(social (network|media app|app|platform)|communit(y|ies) app|creators?|messaging|dating)\b/g,
-  streaming: /\b(live[- ]?stream\w*|streaming|broadcast\w*|tv|entertainment|music|podcast)\b/g, ecommerce: /\b(e-?commerce|marketplace|checkout|retail|shopping|merchants?)\b/g,
-  education: /\b(edtech|education|e-?learning|learners?|students?|courses?)\b/g, health: /\b(health ?care|health ?tech|medical|patients?|clinical|doctors?|fitness|wellness)\b/g,
-  ai: /\b(artificial intelligence|gen(erative)? ?ai|llms?|ai[- ](powered|native|first|products?|agents?|tools?)|machine learning)\b/g, fintech: /\b(fintech|payments?|banking|wallets?|crypto|trading|insurance)\b/g,
-  gamification: /\b(gamif\w+|rewards?|loyalty|quests?|engagement loops?|retention)\b/g, saas: /\b(saas|b2b|enterprise software|dashboards?)\b/g
-};
-// Benefits and legal text mention health, insurance and wellness for every employer, so they are left out.
-const PERKS = /(^|\n)[^\n]{0,60}\b(benefits|perks|what we offer|we offer|compensation and|equal opportunity|our offer|was wir bieten|nos avantages)\b[^\n]{0,60}(\n|$)/i;
-const topics = (j, game) => { const cut = j.description.slice(600).search(PERKS), body = cut < 0 ? j.description : j.description.slice(0, 600 + cut), f = fold(`${j.title} ${body}`), r = Object.entries(TOPICS).map(([k, re]) => [k, (f.match(re) || []).length]).map(([k, n]) => k === 'ai' ? [k, n + ((f.match(/\bai\b/g) || []).length >= 6 ? 3 : 0)] : [k, n]).filter(([k, n]) => n >= (k === 'gaming' ? 3 : 2)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]); return game ? ['gaming', ...r.filter(x => x !== 'gaming')] : r; };
-
+const GAME = new RegExp(`(^|[^a-z0-9])(${cfg.gameCompanies.map(g => g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})([^a-z0-9]|$)`);
+const isGame = c => GAME.test(fold(c));
 function normalise(raw, src) {
   if (!raw?.title || !raw.company || !/^https?:\/\//.test(raw.url || '')) return null;
-  const role = classifyRole(raw.title, raw.description); if (!role) return null;
-  const level = seniority(raw.title); if (level === 'intern') return null;
-  const age = raw.posted ? (now - new Date(raw.posted)) / 864e5 : null, max = raw.direct ? cfg.maxAgeDaysCompanyBoard : cfg.maxAgeDays;
-  if (age > max) return null;
-  const description = raw.description || '';
-  const game = !!src.games || cfg.gameCompanies.some(g => fold(raw.company).includes(g)) || role.category === 'game-ui' && /\bgames?\b/.test(fold(raw.title + description));
-  let workplace = raw.workplace;
-  if (!workplace) { const f = fold(`${raw.title} ${raw.location} ${description}`); workplace = /\bhybrid\b|\bdays? (a|per) week (in|at)( the| our)? office/.test(f) ? 'hybrid' : /\b(fully|100%|full) remote\b|remote[- ]first|\bremote\b/.test(fold(raw.title + ' ' + raw.location)) ? 'remote' : 'onsite'; }
-  const k = legalKey(raw.company), licensed = { GB: registers.GB.get(k), NL: registers.NL.get(k) };
-  const job = { ...raw, workplace, licensed, companySponsors: sponsorsByKey[companyKey(raw.company)] };
-  const geo = eligibility(job, cfg.homeCountry);
-  const loc = parsePlace(raw.location || '');
-  return {
-    id: hash(`${companyKey(raw.company)}|${titleKey(raw.title)}|${geo.countries.slice(0, 3).join()}`),
-    title: raw.title, company: raw.company.trim(), location: clip(raw.location || (raw.allowedCountries?.length ? '' : ''), 160), workplace,
-    countries: loc.countries.length ? loc.countries.slice(0, 40) : geo.countries, geo: { cls: geo.cls, reason: geo.reason, says: geo.says, sponsor: geo.sponsor, relocation: geo.relocation, contractor: geo.contractor, regions: geo.regions },
-    category: role.category, fit: role.fit, level, years: yearsRequired(description), game, topics: topics(raw, game), skills: findSkills(`${raw.title}\n${description}`), hasText: description.length > 400,
-    type: raw.type || null, salary: raw.salary || salaryFromText(raw.payText) || salaryFromText(description), lang: detectLang(description), langs: languageNeeds(description),
-    posted: raw.posted, url: raw.url, applyUrl: raw.applyUrl || null, sources: [{ id: src.id, url: raw.url }], direct: !!raw.direct,
-    description: description.length > cfg.descriptionLimit ? description.slice(0, cfg.descriptionLimit) + '…' : description
-  };
+  const age = raw.posted ? (now - new Date(raw.posted)) / 864e5 : null; if (age > (raw.direct ? cfg.maxAgeDaysCompanyBoard : cfg.maxAgeDays)) return null;
+  const k = legalKey(raw.company), description = raw.description || '';
+  const j = analyse(raw, { home: cfg.homeCountry, game: !!src.games || isGame(raw.company), licensed: { GB: registers.GB.get(k), NL: registers.NL.get(k) }, companySponsors: sponsorsByKey[companyKey(raw.company)] });
+  if (!j || j.level === 'intern') return null;
+  return { ...j, sources: [{ id: src.id, url: raw.url }], direct: !!raw.direct, description: description.length > cfg.descriptionLimit ? description.slice(0, cfg.descriptionLimit) + '…' : description };
 }
 const overlap = (a, b) => !a.countries.length || !b.countries.length || a.countries.some(c => b.countries.includes(c));
 /** Same company + same title + compatible place = one job. The employer's own page wins. */

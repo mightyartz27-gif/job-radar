@@ -15,7 +15,10 @@
   "product designer",
   "ux ui designer",
   "game ui",
-  "design lead"
+  "design lead",
+  "ui artist",
+  "game artist",
+  "ui ux designer game"
  ],
  "uxJobsCountries": [
   "DE",
@@ -97,7 +100,13 @@
    "cleo",
    "squarespace",
    "asana",
-   "coinbase"
+   "coinbase",
+   "remedy",
+   "housemarque",
+   "rollic",
+   "firaxis",
+   "naughtydog",
+   "bungie"
   ],
   "lever": [
    "dreamgames",
@@ -114,7 +123,13 @@
    "animocabrands",
    "matchgroup",
    "zopa",
-   "finn"
+   "finn",
+   "kolibrigames",
+   "crytek",
+   "peakgames",
+   "larian",
+   "kabam",
+   "xsolla"
   ],
   "ashby": [
    "supercell",
@@ -168,7 +183,10 @@
    "suno",
    "openai",
    "believer",
-   "strava"
+   "strava",
+   "hoyoverse",
+   "agavegames",
+   "biggergames"
   ],
   "smartrecruiters": [
    "Ubisoft2",
@@ -178,14 +196,36 @@
    "CDPROJEKTRED",
    "TechlandSA",
    "Dontnod",
-   "Paradox"
+   "Paradox",
+   "hoyoverse",
+   "keywordsstudios"
   ],
   "workable": [
    "gameloft",
    "playhera"
   ],
   "personio": [],
-  "recruitee": []
+  "recruitee": [
+   "huuuge",
+   "11bitstudios",
+   "crazygames",
+   "betomorrow"
+  ],
+  "teamtailor": [
+   "rawfury",
+   "embarkstudios",
+   "fatshark",
+   "starstable",
+   "sharkmob",
+   "sybo",
+   "goodgamestudios",
+   "homa",
+   "gameloft",
+   "ankama",
+   "sloclap",
+   "midsummer",
+   "ilogos"
+  ]
  },
  "names": {
   "riotgames": "Riot Games",
@@ -230,7 +270,19 @@
   "n8n": "n8n",
   "contentsquare": "Contentsquare",
   "gocardless": "GoCardless",
-  "sonarsource": "Sonar"
+  "sonarsource": "Sonar",
+  "kolibrigames": "Kolibri Games",
+  "peakgames": "Peak Games",
+  "larian": "Larian Studios",
+  "agavegames": "Agave Games",
+  "biggergames": "Bigger Games",
+  "hoyoverse": "HoYoverse",
+  "keywordsstudios": "Keywords Studios",
+  "huuuge": "Huuuge Games",
+  "11bitstudios": "11 bit studios",
+  "crazygames": "CrazyGames",
+  "naughtydog": "Naughty Dog",
+  "betomorrow": "BeTomorrow"
  },
  "gameCompanies": [
   "riot games",
@@ -281,6 +333,45 @@
   "gameduell",
   "larian",
   "miniclip",
-  "playrix"
+  "playrix",
+  "remedy",
+  "housemarque",
+  "rollic",
+  "firaxis",
+  "naughty dog",
+  "bungie",
+  "kolibri",
+  "crytek",
+  "peak games",
+  "kabam",
+  "xsolla",
+  "hoyoverse",
+  "agave games",
+  "bigger games",
+  "keywords studios",
+  "raw fury",
+  "embark",
+  "fatshark",
+  "star stable",
+  "sharkmob",
+  "sybo",
+  "goodgame",
+  "homa",
+  "ankama",
+  "sloclap",
+  "midsummer",
+  "ilogos",
+  "huuuge",
+  "11 bit",
+  "crazygames",
+  "discord",
+  "twitch",
+  "moonton",
+  "garena",
+  "sandsoft",
+  "tamatem",
+  "jawaker",
+  "metacore",
+  "rovio"
  ]
 }

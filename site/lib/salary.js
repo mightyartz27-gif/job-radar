@@ -1,4 +1,4 @@
-import { fold } from './text.mjs';
+import { fold } from './text.js';
 const CUR = { '€': 'EUR', eur: 'EUR', euro: 'EUR', euros: 'EUR', '$': 'USD', usd: 'USD', '£': 'GBP', gbp: 'GBP', aed: 'AED', sar: 'SAR', chf: 'CHF', cad: 'CAD', 'ca$': 'CAD', 'c$': 'CAD', pln: 'PLN', sek: 'SEK', qar: 'QAR' };
 const num = s => { let v = s.toLowerCase().replace(/\s|’|'/g, ''); const k = /k$/.test(v); v = v.replace(/k$/, ''); if (/[.,]\d{3}(\D|$)/.test(v)) v = v.replace(/[.,](?=\d{3}(\D|$))/g, ''); v = v.replace(',', '.'); return parseFloat(v) * (k ? 1000 : 1); };
 export function makeSalary(min, max, currency, period = 'year') {

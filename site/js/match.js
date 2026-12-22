@@ -1,6 +1,6 @@
 export const SKILL_NAMES = { figma: 'Figma', 'design-systems': 'Design systems', prototyping: 'Prototyping', wireframes: 'Wireframes', flows: 'User flows', research: 'User research', usability: 'Usability testing', interaction: 'Interaction design', visual: 'Visual design', mobile: 'Mobile apps', web: 'Web design', accessibility: 'Accessibility', ia: 'Information architecture', tokens: 'Design tokens', adobe: 'Adobe tools', unity: 'Unity', unreal: 'Unreal Engine', blender: 'Blender', illustration: 'Illustration', 'game-ui': 'Game UI', gamification: 'Gamification and monetisation', 'ai-tools': 'AI products and tools', handoff: 'Work with developers', 'html-css': 'HTML/CSS', react: 'Front-end code', motion: 'Motion design', webflow: 'Webflow or Framer', data: 'Product analytics', leadership: 'Mentoring or managing', workshops: 'Workshops', service: 'Service design' };
 export const TOPIC_NAMES = { gaming: 'Gaming', social: 'Social', streaming: 'Streaming and entertainment', ecommerce: 'E-commerce', education: 'Education', health: 'Health', ai: 'AI', fintech: 'Fintech', gamification: 'Gamification', saas: 'B2B software' };
-export const ROLES = { product: 'Product design', 'ux-ui': 'UX/UI design', ux: 'UX design', ui: 'UI design', 'game-ui': 'Game UI', interaction: 'Interaction design', systems: 'Design systems', web: 'Web design', visual: 'Visual design', research: 'UX research', service: 'Service design', technologist: 'Creative technologist', 'game-design': 'Game design' };
+export const ROLES = { product: 'Product design', 'ux-ui': 'UX/UI design', ux: 'UX design', ui: 'UI design', 'game-ui': 'Game UI', interaction: 'Interaction design', systems: 'Design systems', web: 'Web design', visual: 'Visual design', research: 'UX research', service: 'Service design', technologist: 'Creative technologist', 'game-art': 'Game art (2D, character, concept)', 'game-design': 'Game design' };
 export const LEVELS = { junior: 'Junior', mid: 'Mid-level', senior: 'Senior', lead: 'Lead', principal: 'Staff or principal', manager: 'Manager', director: 'Director' };
 export const LANGS = { de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', nl: 'Dutch', pl: 'Polish', pt: 'Portuguese', tr: 'Turkish', ja: 'Japanese', ko: 'Korean', zh: 'Chinese', ar: 'Arabic', sv: 'Swedish', da: 'Danish', fi: 'Finnish', ru: 'Russian', he: 'Hebrew', no: 'Norwegian', cs: 'Czech', asian: 'an Asian language', en: 'English' };
 export const GEO = {
@@ -10,6 +10,8 @@ export const GEO = {
 };
 export const CONFIRMED = ['worldwide', 'local', 'international', 'sponsor'], OPEN = [...CONFIRMED, 'able', 'relocation'];
 const EU = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' ');
+export const LEVEL_FILTER = [['', 'Any level'], ['ms', 'Mid-level and senior'], ['mid', 'Mid-level or not stated'], ['senior', 'Senior'], ['junior', 'Junior'], ['lead', 'Lead'], ['principal', 'Staff or principal'], ['up', 'Manager or director']];
+export const levelOk = (j, f) => !f || j.level === f || (f === 'ms' && ['mid', 'senior'].includes(j.level)) || (f === 'up' && ['manager', 'director'].includes(j.level));
 export const REGIONS = [
   ['all', 'All regions', () => true], ['world', 'Remote from anywhere', j => j.geo.cls === 'worldwide'],
   ['DE', 'Germany', j => j.countries.includes('DE')], ['FR', 'France', j => j.countries.includes('FR')],
@@ -29,9 +31,9 @@ export function score(j, p) {
   let geo = GEO[j.geo.cls].pts;
   if (['able', 'relocation'].includes(j.geo.cls) && j.countries.length && j.countries.every(c => ['US', 'CA', 'AU'].includes(c))) geo = .4; // work visas there are slow and capped
   if (j.geo.cls === 'unclear') { const c = j.countries; geo = c.some(x => p.targetCountries.includes(x)) ? .45 : c.some(x => EU.includes(x)) ? .38 : c.includes('GB') ? .28 : c.some(x => ['US', 'CA', 'AU'].includes(x)) ? .1 : .25; }
-  let exp = { senior: 1, mid: .85, lead: .78, principal: .45, manager: .3, junior: .4, director: .12 }[j.level] ?? .8;
+  let exp = { senior: 1, mid: 1, lead: .78, principal: .45, manager: .3, junior: .6, director: .12 }[j.level] ?? .9;
   if (j.years > p.years) exp = Math.max(.1, exp - .11 * (j.years - p.years));
-  const W = { gaming: 1, social: 1, streaming: 1, gamification: 1, ecommerce: .95, ai: .9, education: .88, health: .85, fintech: .72, saas: .68 };
+  const W = { gaming: 1, gamification: .9, social: .88, streaming: .88, ecommerce: .8, ai: .8, education: .75, health: .75, fintech: .6, saas: .55 };
   const ind = j.topics.length ? Math.max(...j.topics.map(t => W[t] || .5)) : .5;
   const eur = yearlyEUR(j.salary), age = days(j.posted), pay = eur == null ? .5 : eur >= 68000 ? 1 : eur >= p.blueCard ? .7 : eur >= 35000 ? .3 : .1;
   const fresh = age == null ? .5 : age <= 14 ? 1 : age <= 45 ? .65 : .2;
@@ -43,7 +45,9 @@ export function score(j, p) {
   if (j.years > p.years) notes.push({ bad: j.years > p.years + 1, t: `Asks for ${j.years}+ years. You have ${p.years}+.` });
   if (['director', 'manager'].includes(j.level)) { total -= 18; notes.push({ bad: true, t: 'This job is about managing other designers. Your profile does not show people management.' }); }
   if (j.level === 'principal') notes.push({ bad: true, t: `${LEVELS[j.level]} level is above your current title.` });
-  if (j.level === 'junior') notes.push({ bad: true, t: 'Junior level is below your experience.' });
+  if (j.game && ['game-ui', 'ux-ui', 'ui', 'ux', 'product', 'interaction'].includes(j.category)) { total += 6; notes.push({ good: true, t: 'UI/UX in games: your design, art and game background all count here.' }); }
+  if (j.category === 'game-art') notes.push({ t: 'This is an art job, not a UI job. Send illustration, character and 3D work, not only app screens.' });
+  if (j.level === 'junior') notes.push({ t: 'Junior level is below your experience.' });
   if (j.countries.includes('DE') && eur != null && j.salary.cur === 'EUR' && j.salary.max * ({ month: 12, hour: 1800 }[j.salary.per] || 1) < p.blueCard) notes.push({ bad: true, t: `Pay is below €${p.blueCard.toLocaleString('en')}, the standard EU Blue Card minimum in Germany from 1 January 2027.` });
   if (!j.hasText) notes.push({ t: 'Only the title and basic facts are available here. Read the full ad before you apply.' });
   if (age > 60) notes.push({ bad: true, t: `Posted ${Math.round(age)} days ago. Check that it is still open.` });

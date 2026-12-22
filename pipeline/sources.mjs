@@ -1,7 +1,7 @@
-import { plain, decode } from './lib/text.mjs';
-import { makeSalary } from './lib/salary.mjs';
-import { classifyRole } from './lib/roles.mjs';
-import { readSignals, parsePlace } from './lib/geo.mjs';
+import { plain, decode } from '../site/lib/text.js';
+import { makeSalary } from '../site/lib/salary.js';
+import { classifyRole } from '../site/lib/roles.js';
+import { readSignals, parsePlace } from '../site/lib/geo.js';
 
 const UA = 'job-radar (+https://github.com/mightyartz27-gif/job-radar; personal job search)';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -106,7 +106,7 @@ export const SOURCES = [
     }
     return out;
   } },
-  ...['greenhouse', 'lever', 'ashby', 'personio', 'recruitee', 'smartrecruiters', 'workable'].map(ats => ({ id: ats, kind: 'company', after: 'uxjobs', name: { greenhouse: 'Greenhouse company pages', lever: 'Lever company pages', ashby: 'Ashby company pages', personio: 'Personio company pages', recruitee: 'Recruitee company pages', smartrecruiters: 'SmartRecruiters company pages', workable: 'Workable company pages' }[ats], home: { greenhouse: 'https://www.greenhouse.com', lever: 'https://www.lever.co', ashby: 'https://www.ashbyhq.com', personio: 'https://www.personio.com', recruitee: 'https://recruitee.com', smartrecruiters: 'https://www.smartrecruiters.com', workable: 'https://www.workable.com' }[ats], async run(cfg) {
+  ...['greenhouse', 'lever', 'ashby', 'teamtailor', 'personio', 'recruitee', 'smartrecruiters', 'workable'].map(ats => ({ id: ats, kind: 'company', after: 'uxjobs', name: { greenhouse: 'Greenhouse company pages', lever: 'Lever company pages', ashby: 'Ashby company pages', teamtailor: 'Teamtailor company pages', personio: 'Personio company pages', recruitee: 'Recruitee company pages', smartrecruiters: 'SmartRecruiters company pages', workable: 'Workable company pages' }[ats], home: { greenhouse: 'https://www.greenhouse.com', lever: 'https://www.lever.co', ashby: 'https://www.ashbyhq.com', teamtailor: 'https://www.teamtailor.com', personio: 'https://www.personio.com', recruitee: 'https://recruitee.com', smartrecruiters: 'https://www.smartrecruiters.com', workable: 'https://www.workable.com' }[ats], async run(cfg) {
     const failed = [], list = cfg.boards[ats] || []; if (!list.length) return Object.assign([], { note: 'No companies found yet' });
     const res = await pool(list, ats === 'workable' ? 1 : 5, async slug => { try { if (ats === 'workable') await sleep(1500); return (await ATS[ats](slug, t => evidence(cfg, cfg.names[slug] || cfg.cache.names[slug] || nice(slug), t))).map(j => ({ company: cfg.names[slug] || cfg.cache.names[slug] || nice(slug), direct: true, ...j })); } catch (e) { failed.push(`${cfg.names[slug] || cfg.cache.names[slug] || nice(slug)} (${e.message})`); return []; } });
     if (failed.length === list.length) throw new Error(`no company page answered: ${failed[0]}`);
@@ -119,6 +119,16 @@ const ATS = {
     const { jobs } = await get(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`);
     return jobs.map(d => { const loc = d.location?.name || '', description = plain(d.content); ad({ title: d.title, location: loc, description }); return wanted(d.title, description) && { ...(d.company_name && d.company_name.length < 40 ? { company: title(d.company_name) } : {}), title: title(d.title), url: d.absolute_url, location: loc, workplace: place(null, loc), posted: iso(d.first_published || d.updated_at), description }; }).filter(Boolean);
   },
+  async teamtailor(host, ad) {
+    const x = await get(`https://${host.includes('.') ? host : host + '.teamtailor.com'}/jobs.rss`, { json: false }), name = title(xml(x.split('<item>')[0], 'title'));
+    return items(x).map(i => {
+      const t = title(xml(i, 'title')), description = plain(xml(i, 'description')), status = xml(i, 'remoteStatus');
+      const spots = i.split('<tt:location>').slice(1).map(l => ({ name: xml(l, 'tt:name'), city: xml(l, 'tt:city'), country: xml(l, 'tt:country') }));
+      const anywhere = status === 'fully' && spots.some(l => /anywhere|worldwide/i.test(l.name)), location = anywhere ? 'Worldwide' : [...new Set(spots.map(l => [l.city || l.name, l.country].filter(Boolean).join(', ')))].join('; ');
+      ad({ title: t, location, description });
+      return wanted(t, description) && { ...(name ? { company: name } : {}), title: t, url: xml(i, 'link'), location, workplace: { fully: 'remote', hybrid: 'hybrid', none: 'onsite' }[status] || null, posted: iso(xml(i, 'pubDate')), description };
+    }).filter(Boolean);
+  },
   async personio(host, ad) {
     const x = await get(`https://${host}/xml?language=en`, { json: false });
     return x.split(/<position>/).slice(1).map(p => {
@@ -129,7 +139,7 @@ const ATS = {
     }).filter(Boolean);
   },
   async recruitee(host, ad) {
-    return (await get(`https://${host}/api/offers/`)).offers.map(j => { const description = plain(`${j.description}\n${j.requirements}`), location = j.location || [j.city, j.country].filter(Boolean).join(', '); ad({ title: j.title, location, description }); return wanted(j.title, description) && { title: title(j.title), url: j.careers_url, applyUrl: j.careers_apply_url, location: [location, j.country].filter(Boolean).join(', '), workplace: j.remote ? 'remote' : j.hybrid ? 'hybrid' : null, posted: iso(j.published_at || j.created_at), description }; }).filter(Boolean);
+    return (await get(`https://${host.includes('.') ? host : host + '.recruitee.com'}/api/offers/`)).offers.map(j => { const description = plain(`${j.description}\n${j.requirements}`), location = j.location || [j.city, j.country].filter(Boolean).join(', '); ad({ title: j.title, location, description }); return wanted(j.title, description) && { title: title(j.title), url: j.careers_url, applyUrl: j.careers_apply_url, location: [location, j.country].filter(Boolean).join(', '), workplace: j.remote ? 'remote' : j.hybrid ? 'hybrid' : null, posted: iso(j.published_at || j.created_at), description }; }).filter(Boolean);
   },
   async lever(slug, ad) {
     const all = await get(`https://api.lever.co/v0/postings/${slug}?mode=json`).catch(() => get(`https://api.eu.lever.co/v0/postings/${slug}?mode=json`));
@@ -169,5 +179,6 @@ export function boardOf(url) {
   if (h === 'apply.workable.com' && first && first !== 'j') return ['workable', first];
   if (/\.jobs\.personio\.(com|de)$/.test(h)) return ['personio', h];
   if (/\.recruitee\.com$/.test(h)) return ['recruitee', h];
+  if (/\.teamtailor\.com$/.test(h)) return ['teamtailor', h];
   return null;
 }

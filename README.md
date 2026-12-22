@@ -5,7 +5,7 @@ A private, free job-search site for design roles. It runs entirely on GitHub: Ac
 ## How it works
 
 1. `pipeline/run.mjs` reads public job APIs, feeds and company career pages (`pipeline/sources.mjs`).
-2. It keeps screen-design roles, removes duplicates, and works out who may apply (`pipeline/lib/geo.mjs`): remote countries, visa and relocation wording, and the public UK and Dutch lists of licensed sponsors. When an ad is silent, the job is marked as not mentioned, never guessed.
+2. It keeps screen-design roles, removes duplicates, and works out who may apply (`site/lib/geo.js`): remote countries, visa and relocation wording, and the public UK and Dutch lists of licensed sponsors. When an ad is silent, the job is marked as not mentioned, never guessed.
 3. Results go to `site/data`, and the site is published.
 4. Scoring, letters, CVs and the application tracker run in the browser (`site/js`).
 

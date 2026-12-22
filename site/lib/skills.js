@@ -1,4 +1,4 @@
-import { fold } from './text.mjs';
+import { fold } from './text.js';
 // Skill id -> how ads word it. The site compares these with the skills in the profile.
 export const SKILLS = {
   figma: /\bfigma\b/, 'design-systems': /\bdesign systems?\b|\bcomponent librar/, prototyping: /\bprototyp/, wireframes: /\bwireframe|\blow[- ]fidelity/, flows: /\buser (flows?|journeys?)\b|\bjourney map/,

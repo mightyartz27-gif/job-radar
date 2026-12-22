@@ -1,5 +1,5 @@
 /* Builds letters, messages, CVs and the hand-over text. Only facts from the profile are used. */
-import { GEO, CONFIRMED } from './match.js';
+import { GEO, CONFIRMED, SKILL_NAMES } from './match.js';
 const CN = c => new Intl.DisplayNames(['en'], { type: 'region' }).of(c), CNF = c => new Intl.DisplayNames(['fr'], { type: 'region' }).of(c);
 const the = c => ({ AE: 'the UAE', GB: 'the UK', US: 'the US', NL: 'the Netherlands', PH: 'the Philippines', CZ: 'Czechia' }[c] || CN(c));
 const cleanTitle = t => t.replace(/\s*[\(\[][^)\]]*\b(m|w|f|d|x|h|nb|gn|all genders|remote)\b[^)\]]*[\)\]]/gi, '').replace(/\s+[-–|]\s+(remote|hybrid).*$/i, '').trim();
@@ -9,15 +9,19 @@ export const isFrench = j => j.lang === 'fr';
 export function pickProjects(j, p, n = 2) {
   return p.projects.map((x, i) => ({ x, s: x.topics.reduce((a, t) => a + (j.topics.includes(t) ? 3 - Math.min(2, j.topics.indexOf(t)) * .8 : 0), 0) + (x.cats.includes(j.category) ? 1.2 : 0) - i * .05 })).sort((a, b) => b.s - a.s).slice(0, n).map(o => o.x);
 }
+const ART = ['game-ui', 'game-art', 'ui', 'visual', 'game-design'];
 export function letter(j, p) {
-  const fr = isFrench(j), L = fr ? 1 : 0, title = cleanTitle(j.title), c = mainPlace(j);
-  const topic = j.topics.find(t => p.openers[t]) || 'default', open = p.openers[topic][L];
-  const picks = pickProjects(j, p), proofs = ['design-systems', 'research', 'ai-tools', 'handoff'].filter(k => k === 'ai-tools' ? j.skills.includes(k) && topic !== 'ai' : j.skills.includes(k)).slice(0, 2);
-  if (!proofs.length) proofs.push('handoff');
+  const fr = isFrench(j), L = fr ? 1 : 0, title = cleanTitle(j.title), c = mainPlace(j), t = p.templates[fr ? 'fr' : 'en'];
+  const topic = j.topics.find(x => p.openers[x]) || 'default', arty = j.game || ART.includes(j.category), picks = pickProjects(j, p);
   const remote = j.workplace === 'remote' && ['worldwide', 'international', 'local'].includes(j.geo.cls);
-  const t = p.templates[fr ? 'fr' : 'en'], fill = x => x.replace('{title}', title).replace('{company}', j.company).replace('{place}', c ? (fr ? ` (${CNF(c)})` : ` to ${the(c)}`) : '');
-  const lines = [fill(t.hello), `${fill(t.start)} ${open}`, t.now, picks.map(x => `${x[fr ? 'fr' : 'en']}\n${x.url}`).join('\n\n'), proofs.map(k => p.proof[k][L]).join(' '), fill(remote ? t.remote : t.move), t.end, `${p.name}\n${p.email}\n${p.phone}`];
-  return lines.join('\n\n');
+  const fill = x => x.replace('{title}', title).replace('{company}', j.company).replace('{place}', c ? (fr ? ` (${CNF(c)})` : ` to ${the(c)}`) : '');
+  // What the ad asks for, answered with facts from the profile.
+  const asked = fr ? [] : j.skills.filter(k => p.skills.includes(k) && !['mobile', 'web', 'visual', 'handoff', 'ai-tools', 'game-ui', 'gamification'].includes(k)).slice(0, 3).map(k => ({ ia: 'information architecture', 'html-css': 'HTML and CSS', adobe: 'Adobe tools', figma: 'Figma', unity: 'Unity', blender: 'Blender' }[k] || SKILL_NAMES[k].toLowerCase()));
+  const need = asked.length > 1 ? `Your ad asks for ${asked.slice(0, -1).join(', ')} and ${asked.at(-1)}. ` : '';
+  const proofs = ['design-systems', 'research', 'ai-tools', 'handoff'].filter(k => j.skills.includes(k) && !(k === 'ai-tools' && topic === 'ai')); if (!proofs.length) proofs.push('handoff');
+  const why = t.why ? (j.game ? t.whyGame : t.why) + ' ' : '', build = (n, art = true) => [fill(t.hello), `${fill(t.start)} ${why}${p.openers[topic][L]}`, t.now, picks.map(x => `${x[fr ? 'fr' : 'en']}\n${x.url}`).join('\n\n'),
+    need + proofs.slice(0, n).map(k => p.proof[k][L].replace(/^You mention design systems\. /, need ? '' : '$&')).join(' ') + (arty && art && t.art ? ' ' + t.art : ''), fill(remote ? t.remote : t.move), t.end, `${p.name}\n${p.email}\n${p.phone}`].join('\n\n');
+  return [build(2), build(1), build(2, false), build(1, false)].find(x => words(x) <= 250) || build(1, false);
 }
 export function message(j, p) {
   const [a] = pickProjects(j, p, 1), fr = isFrench(j), t = p.templates[fr ? 'fr' : 'en'];
@@ -33,7 +37,7 @@ export function answers(j, p, extra = {}) {
   const s = salaryAnswer(j, p), a = p.answers;
   return [['Full name', p.name], ['Legal name (contracts only)', p.legalName], ['Email', p.email], ['Phone', p.phone], ['Portfolio', p.portfolio], ['LinkedIn', p.linkedin], ['Current location', `${p.city}, ${p.country}`],
     ['Salary expectation', extra.salary || (s.missing ? '' : s.text + (s.range ? ` (range: ${s.range})` : ''))], ['Notice period', a.notice], ['Work permit or visa', a.visa], ['Open to relocation?', a.relocation], ['Why are you leaving?', a.reason], ['References', a.references],
-    ['Your design process', a.process], ['Your strongest project', a.strongest], ['How do you work with developers?', a.developers], ['How do you use AI?', a.ai]];
+    ['Why do you want to join us?', a.why], ['English level', a.english], ['How did you hear about us?', a.found], ['Your design process', a.process], ['Your strongest project', a.strongest], ['How do you work with developers?', a.developers], ['How do you use AI?', a.ai]].filter(x => x[1] !== undefined);
 }
 export function whyFits(j, s, names, topics) {
   const out = [];
@@ -66,7 +70,7 @@ ${jobs.map((j, i) => `${i + 1}. ${j.title}, ${j.company}`).join('\n')}
 
 Open ${queue} in my Chrome, where the site is unlocked. That page has the links, my cover letters, my answers and my rules for these jobs.
 
-${auto ? `I approve sending ${one ? 'this application' : `these ${jobs.length} applications`} without asking me again.` : 'Fill in each form, show it to me, and send it only after I say yes.'}
+Read each ad first and adapt the letter to what the job needs, using only my facts. ${auto ? `I approve sending ${one ? 'this application' : `these ${jobs.length} applications`} without asking me again.` : 'Fill in each form, show it to me, and send it only after I say yes.'}
 
 On that page, press "Sent, confirmation seen" only when the employer's site confirmed it, and "Needs me" when you could not finish. Then tell me the result for each job.`;
 }

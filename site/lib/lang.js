@@ -1,4 +1,4 @@
-import { fold, sentences, clip } from './text.mjs';
+import { fold, sentences, clip } from './text.js';
 const STOP = {
   en: /\b(the|and|you|with|for|our|will|are|your|of|to)\b/g, de: /\b(und|die|der|wir|mit|fur|du|ein|eine|deine|das|bei|ist|zu)\b/g,
   fr: /\b(les|des|vous|nous|et|pour|une|dans|avec|votre|est|du|la)\b/g, es: /\b(los|las|para|con|una|que|en|tu|del|por|y)\b/g,

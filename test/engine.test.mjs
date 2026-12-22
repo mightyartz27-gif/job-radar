@@ -1,9 +1,10 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { eligibility, parsePlace } from '../pipeline/lib/geo.mjs';
-import { classifyRole, seniority, yearsRequired } from '../pipeline/lib/roles.mjs';
-import { salaryFromText } from '../pipeline/lib/salary.mjs';
-import { languageNeeds, detectLang } from '../pipeline/lib/lang.mjs';
-import { plain, titleKey } from '../pipeline/lib/text.mjs';
+import { eligibility, parsePlace } from '../site/lib/geo.js';
+import { analyse } from '../site/lib/analyse.js';
+import { classifyRole, seniority, yearsRequired } from '../site/lib/roles.js';
+import { salaryFromText } from '../site/lib/salary.js';
+import { languageNeeds, detectLang } from '../site/lib/lang.js';
+import { plain, titleKey } from '../site/lib/text.js';
 const el = (location, workplace, description = '', x = {}) => eligibility({ location, workplace, description, ...x }).cls;
 
 test('remote alone is never worldwide', () => {
@@ -70,6 +71,12 @@ test('roles', () => {
   assert.equal(seniority('Senior Product Designer'), 'senior'); assert.equal(seniority('UI/UX Designer [Stage PFE]'), 'intern');
   assert.equal(yearsRequired('You have 5+ years of experience in product design.'), 5);
   assert.equal(yearsRequired('Founded 12 years ago. We want 3-5 years experience designing apps.'), 3);
+});
+test('game art counts at studios only', () => {
+  const j = { title: '2D Character Artist', company: 'X', location: 'Worldwide', workplace: 'remote', url: 'https://x.y', description: '' };
+  assert.equal(analyse(j), null); assert.equal(analyse(j, { game: true }).category, 'game-art');
+  assert.equal(classifyRole('Senior 3D Environment Artist'), null); assert.equal(classifyRole('VFX Artist'), null);
+  assert.equal(analyse({ ...j, title: 'Something else' }, { any: true }).geo.cls, 'worldwide');
 });
 test('salary', () => {
   const s = t => { const r = salaryFromText(t); return r && [r.min, r.max, r.cur, r.per]; };

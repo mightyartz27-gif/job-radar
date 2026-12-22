@@ -1,5 +1,5 @@
-import { decode, fold } from './text.mjs';
-import { get } from '../sources.mjs';
+import { decode, fold } from '../site/lib/text.js';
+import { get } from './sources.mjs';
 const GENERIC = /\b(limited|ltd|plc|llp|uk|u k|gmbh|inc|llc|bv|b v|nv|n v|holdings?|group|international|europe|emea|bank|technolog(y|ies)|software|labs?|services?|operations?|netherlands|nederland|the|co|company|global|london|amsterdam|trading as|t a)\b/g;
 export const legalKey = s => fold(decode(s)).replace(/[^a-z0-9]+/g, ' ').replace(GENERIC, ' ').replace(/\s+/g, '');
 /** Official public lists of employers allowed to sponsor work visas: key -> registered name. */
