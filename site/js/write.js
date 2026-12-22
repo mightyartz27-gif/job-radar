@@ -26,7 +26,7 @@ export function message(j, p) {
 }
 export const words = s => s.trim().split(/\s+/).filter(Boolean).length;
 export function salaryAnswer(j, p) {
-  const c = mainPlace(j), s = c && p.answers.salary[c]; if (!s) return { missing: true, country: c };
+  const c = mainPlace(j) || (j.workplace === 'remote' ? 'REMOTE' : null), s = c && p.answers.salary[c]; if (!s) return { missing: true, country: c };
   const f = n => `${n.toLocaleString('en')} ${s.cur}`; return { text: `${f(s.ask)} gross per year`, range: s.min && s.max ? `${f(s.min)} to ${f(s.max)}` : null, country: c };
 }
 export function answers(j, p, extra = {}) {
