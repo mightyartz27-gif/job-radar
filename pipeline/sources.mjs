@@ -71,8 +71,8 @@ export const SOURCES = [
     const x = await get('https://weworkremotely.com/categories/remote-design-jobs.rss', { json: false });
     return items(x).map(i => { const [company, ...t] = xml(i, 'title').split(': '); const region = xml(i, 'region'), country = xml(i, 'country').replace(/[^\p{L}, ]/gu, ''), text = plain(xml(i, 'description')), hq = text.match(/^Headquarters:\s*(.*)$/m)?.[1] || ''; return { title: title(t.join(': ')), company, url: xml(i, 'link'), workplace: 'remote', location: /\bremote\b/i.test(hq) && !/anywhere|world|global/i.test(hq) ? hq : /anywhere in the world/i.test(region) ? 'Worldwide' : [region, country].filter(Boolean).join(', '), type: xml(i, 'type'), posted: iso(xml(i, 'pubDate')), description: text }; });
   } },
-  { id: 'arbeitnow', name: 'Arbeitnow (Germany, UK, Netherlands, France)', home: 'https://www.arbeitnow.com', kind: 'board', async run() {
-    const sites = [['www.arbeitnow.com', 'Germany', 12], ['www.arbeitnow.co.uk', 'United Kingdom', 8], ['www.arbeitnow.nl', 'Netherlands', 8], ['www.arbeitnow.fr', 'France', 8]], failed = [];
+  { id: 'arbeitnow', name: 'Arbeitnow', home: 'https://www.arbeitnow.com', kind: 'board', async run() {
+    const sites = [['www.arbeitnow.com', 'Germany', 12]], failed = []; // the UK, Dutch and French sites refuse GitHub's servers
     const all = await Promise.all(sites.map(async ([host, country, pages]) => {
       const out = [];
       try {
@@ -122,13 +122,7 @@ export const SOURCES = [
     const x = await get('https://workwithindies.com/careers/rss.xml', { json: false });
     return items(x).map(i => { const m = xml(i, 'title').match(/^(.*?) is hiring (?:an? )?(.*?) to work from (.*)$/); return m && { title: title(m[2]), company: m[1], url: xml(i, 'link'), workplace: /anywhere|remote/i.test(m[3]) ? 'remote' : null, location: /^anywhere$/i.test(m[3]) ? 'Worldwide' : m[3], posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')) }; }).filter(Boolean);
   } },
-  // Both Tunisian sites publish a full list of open ads (one line each) plus a text version of every ad, made for automatic reading.
-  { id: 'tanitjobs', name: 'TanitJobs (Tunisia)', home: 'https://www.tanitjobs.com', kind: 'board', async run() {
-    const x = await get('https://www.tanitjobs.com/llms-full.txt', { json: false });
-    const list = x.split('\n').filter(l => /^- .* \| https:\/\/www\.tanitjobs\.com\/job\//.test(l)).map(l => { const [t, company, city, type, posted, url, md, mode = ''] = l.slice(2).split(' | ').map(v => v.trim()); return { t, company, city, type, posted, url, md, mode }; });
-    if (list.length < 50) throw new Error('the list of ads has a new format');
-    return tunisian(list, 'https://www.tanitjobs.com/offres-md/');
-  } },
+  // Keejob publishes a full list of open ads (one line each) plus a text version of every ad, made for automatic reading. TanitJobs has the same but refuses GitHub's servers, so it is a link on the site.
   { id: 'keejob', name: 'Keejob (Tunisia)', home: 'https://www.keejob.com', kind: 'board', async run() {
     const x = await get('https://www.keejob.com/llms-full.txt', { json: false });
     const list = [...x.matchAll(/^- \[(.+?)\]\((https:\/\/www\.keejob\.com\/offres-emploi\/[^)]+)\.md\): (.*)$/gm)].map(([, t, base, rest]) => { const [company, city, type, mode = '', date = ''] = rest.replace(/\\/g, '').split(' · '); return { t, company, city, type, mode, posted: date.replace(/\D*(\d{4}-\d\d-\d\d).*/, '$1'), url: base + '/', md: base + '.md' }; });
