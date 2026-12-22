@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T18:14:08.815Z",
+ "updated": "2026-12-22T19:03:58.555Z",
  "sources": [
   {
    "id": "adzuna",
@@ -19,8 +19,8 @@
    "state": "ok",
    "found": 35,
    "kept": 33,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 10132
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 9910
   },
   {
    "id": "ashby",
@@ -30,8 +30,8 @@
    "state": "ok",
    "found": 273,
    "kept": 259,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 6140,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 6110,
    "note": "130 companies"
   },
   {
@@ -42,8 +42,8 @@
    "state": "ok",
    "found": 36,
    "kept": 4,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 971
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 894
   },
   {
    "id": "greenhouse",
@@ -53,8 +53,8 @@
    "state": "ok",
    "found": 245,
    "kept": 222,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 7120,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 6717,
    "note": "115 companies"
   },
   {
@@ -65,8 +65,8 @@
    "state": "ok",
    "found": 235,
    "kept": 86,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 23005
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 26022
   },
   {
    "id": "jobgether",
@@ -76,8 +76,8 @@
    "state": "ok",
    "found": 7,
    "kept": 6,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 20505
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 20481
   },
   {
    "id": "jobicy",
@@ -87,8 +87,8 @@
    "state": "ok",
    "found": 28,
    "kept": 9,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 367
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 405
   },
   {
    "id": "keejob",
@@ -98,8 +98,8 @@
    "state": "ok",
    "found": 2,
    "kept": 2,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 2422
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 2847
   },
   {
    "id": "lever",
@@ -109,9 +109,21 @@
    "state": "ok",
    "found": 36,
    "kept": 23,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 10208,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 25264,
    "note": "41 companies"
+  },
+  {
+   "id": "linkedin",
+   "name": "LinkedIn alerts",
+   "home": "https://www.linkedin.com/jobs/",
+   "kind": "board",
+   "state": "ok",
+   "found": 0,
+   "kept": 0,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 3,
+   "note": "Nothing received yet"
   },
   {
    "id": "personio",
@@ -121,8 +133,8 @@
    "state": "ok",
    "found": 13,
    "kept": 8,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 3165,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 3239,
    "note": "13 companies"
   },
   {
@@ -133,8 +145,8 @@
    "state": "ok",
    "found": 30,
    "kept": 27,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 7017
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 7842
   },
   {
    "id": "rwfa",
@@ -144,8 +156,8 @@
    "state": "ok",
    "found": 145,
    "kept": 2,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 881
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 1077
   },
   {
    "id": "recruitee",
@@ -155,8 +167,8 @@
    "state": "ok",
    "found": 38,
    "kept": 29,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 5457,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 7413,
    "note": "22 companies"
   },
   {
@@ -167,8 +179,8 @@
    "state": "ok",
    "found": 33,
    "kept": 4,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 908
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 962
   },
   {
    "id": "remoteok",
@@ -178,8 +190,8 @@
    "state": "ok",
    "found": 160,
    "kept": 4,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 5888
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 5967
   },
   {
    "id": "remote1st",
@@ -189,8 +201,8 @@
    "state": "ok",
    "found": 100,
    "kept": 0,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 933
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 927
   },
   {
    "id": "remotive",
@@ -200,8 +212,8 @@
    "state": "ok",
    "found": 13,
    "kept": 0,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 138
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 93
   },
   {
    "id": "smartrecruiters",
@@ -211,9 +223,21 @@
    "state": "ok",
    "found": 93,
    "kept": 79,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 14228,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 13957,
    "note": "40 companies"
+  },
+  {
+   "id": "tanitjobs",
+   "name": "TanitJobs (Tunisia)",
+   "home": "https://www.tanitjobs.com",
+   "kind": "board",
+   "state": "ok",
+   "found": 8,
+   "kept": 5,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 3,
+   "note": "Read by the daily task on 2026-12-22"
   },
   {
    "id": "teamtailor",
@@ -223,8 +247,8 @@
    "state": "ok",
    "found": 50,
    "kept": 49,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 7562,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 7192,
    "note": "49 companies"
   },
   {
@@ -235,8 +259,8 @@
    "state": "ok",
    "found": 747,
    "kept": 566,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 14596
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 14958
   },
   {
    "id": "wwr",
@@ -246,8 +270,8 @@
    "state": "ok",
    "found": 33,
    "kept": 13,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 230
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 153
   },
   {
    "id": "workwithindies",
@@ -257,8 +281,8 @@
    "state": "ok",
    "found": 100,
    "kept": 20,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 833
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 709
   },
   {
    "id": "workable",
@@ -268,8 +292,8 @@
    "state": "ok",
    "found": 125,
    "kept": 121,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 62845,
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 66286,
    "note": "35 of 36 companies answered. Missing: Playhera (HTTP 404)"
   },
   {
@@ -280,8 +304,8 @@
    "state": "ok",
    "found": 39,
    "kept": 0,
-   "lastOk": "2026-12-22T18:14:08.815Z",
-   "ms": 545
+   "lastOk": "2026-12-22T19:03:58.555Z",
+   "ms": 618
   }
  ],
  "registers": {
@@ -343,6 +367,12 @@
    "total": 1092,
    "fresh": 1,
    "open": 144
+  },
+  {
+   "at": "2026-12-22T19:03:58.555Z",
+   "total": 1095,
+   "fresh": 10,
+   "open": 149
   }
  ]
 }
