@@ -1,6 +1,6 @@
 import { fold } from './text.js';
 // Titles that are never a match, whatever the description says.
-const NEVER = /\b(engineer(ing)?|developer|programmer|entwickler(in)?|developpeur|recruiter|talent|architect|interior|industrial|mechanical|electrical|fashion|textile|jewel|floral|kitchen|hvac|cad|rtl|asic|chip|circuit|landscape|lighting|instructional|learning|curriculum|sound|audio|narrative|quest|level|combat|economy|motion|video|3d|vfx|animator|animation|tattoo|print|packaging|graphic|brand|marketing|merch|sales|account|nurse|teacher|store|warehouse|content designer|copy|writer|editor|protein|molecular|drug|process designer|training|organi[sz]ation(al)? design|experimental|analyst|scientist|manufacturing|hardware|service technician|producer|qa|tester)\b/;
+const NEVER = /\b(engineer(ing)?|developer|programmer|entwickler(in)?|developpeur|recruiter|talent|architect|interior|industrial|furniture|mobilier|meubles?|mechanical|electrical|fashion|textile|jewel|floral|kitchen|hvac|cad|rtl|asic|chip|circuit|landscape|lighting|instructional|learning|curriculum|sound|audio|narrative|quest|level|combat|economy|motion|video|3d|vfx|animator|animation|tattoo|print|packaging|graphic|brand|marketing|merch|sales|account|nurse|teacher|store|warehouse|content designer|copy|writer|editor|protein|molecular|drug|process designer|training|organi[sz]ation(al)? design|experimental|analyst|scientist|manufacturing|hardware|service technician|producer|qa|tester)\b/;
 const RULES = [
   ['ux-ui', 1, /\b(ux\s*[\/&+\-|]?\s*ui|ui\s*[\/&+\-|]?\s*ux)\b(?!.*\b(research|artist)\b)/],
   ['product', 1, /\b(digital product designer|product design(er)?|designer? produit|produktdesign(er)?(in)?)\b/],
@@ -14,7 +14,6 @@ const RULES = [
   ['visual', .7, /\b(visual|digital|mobile|app)\b.{0,12}\bdesign(er|erin)?\b|\bdigital experience designer\b/],
   ['technologist', .5, /\bcreative technologist\b/],
   ['game-design', .3, /\bgame design(er)?\b/],
-  ['game-art', .62, /\b(2d|concept|character|props?|casual)\b.{0,22}\bartist\b|\bartiste? 2d\b|\billustrator\b|\bcharacter design(er)?\b/],
   ['service', .5, /\bservice design(er)?\b/]
 ];
 const DIGITAL = /\b(figma|sketch|ux|ui|user experience|user interface|wireframe|prototyp|app|mobile|web|software|saas|platform|digital)\b/;
@@ -33,11 +32,11 @@ export function classifyRole(title, desc = '') {
   const blocked = stripped.match(NEVER)?.[0];
   if (blocked) {
     const strong = ['ux-ui', 'game-ui', 'ux', 'ui'].includes(hit[0]);
-    const soft = hit[0] === 'game-art' ? ['graphic', '3d'] : ['graphic', 'motion', 'brand', 'marketing', '3d', 'animation', 'learning', 'level', 'content designer', 'account', 'print', 'video', 'lighting', 'print', 'economy', 'combat', 'store', 'sales'];
+    const soft = ['graphic', 'motion', 'brand', 'marketing', '3d', 'animation', 'learning', 'level', 'content designer', 'account', 'print', 'video', 'lighting', 'print', 'economy', 'combat', 'store', 'sales'];
     if (/\b(engineer(ing)?|developer|programmer|entwickler(in)?|developpeur|recruiter|talent|scientist|analyst|manager, software)\b/.test(stripped)) return null;
     if (!soft.includes(blocked)) return null;
     if (hit[0] === 'game-design' || hit[0] === 'visual' || hit[0] === 'web') return null;
-    if (!strong && !['product', 'game-art'].includes(hit[0])) return null;
+    if (!strong && hit[0] !== 'product') return null;
   }
   if (/\bproduct design manager|design manager|head of|director|vp\b/.test(t) && !/design/.test(t)) return null;
   const d = fold(desc);

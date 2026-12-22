@@ -72,9 +72,11 @@ test('roles', () => {
   assert.equal(yearsRequired('You have 5+ years of experience in product design.'), 5);
   assert.equal(yearsRequired('Founded 12 years ago. We want 3-5 years experience designing apps.'), 3);
 });
-test('game art counts at studios only', () => {
+test('no graphic, 3D, brand or illustration jobs', () => {
   const j = { title: '2D Character Artist', company: 'X', location: 'Worldwide', workplace: 'remote', url: 'https://x.y', description: '' };
-  assert.equal(analyse(j), null); assert.equal(analyse(j, { game: true }).category, 'game-art');
+  assert.equal(analyse(j), null); assert.equal(analyse(j, { game: true }), null);
+  for (const t of ['Graphic Designer', '3D Artist', 'Brand Designer', 'Illustrator', 'Designer Produit / Mobilier']) assert.equal(classifyRole(t), null, t);
+  assert.equal(classifyRole('Graphic Designer UI/UX').category, 'ux-ui');
   assert.equal(classifyRole('Senior 3D Environment Artist'), null); assert.equal(classifyRole('VFX Artist'), null);
   assert.equal(analyse({ ...j, title: 'Something else' }, { any: true }).geo.cls, 'worldwide');
 });

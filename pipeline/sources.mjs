@@ -158,7 +158,7 @@ export const SOURCES = [
   } },
   { id: 'jobtech', name: 'Platsbanken (Sweden)', home: 'https://arbetsformedlingen.se/platsbanken/', kind: 'board', async run() {
     const seen = new Map();
-    for (const q of ['ux designer', 'ui designer', 'product designer', 'interaktionsdesigner', 'game artist']) { for (const j of (await get(`https://jobsearch.api.jobtechdev.se/search?q=${encodeURIComponent(q)}&limit=60&sort=pubdate-desc`)).hits) seen.set(j.id, j); await sleep(400); }
+    for (const q of ['ux designer', 'ui designer', 'product designer', 'interaktionsdesigner']) { for (const j of (await get(`https://jobsearch.api.jobtechdev.se/search?q=${encodeURIComponent(q)}&limit=60&sort=pubdate-desc`)).hits) seen.set(j.id, j); await sleep(400); }
     return [...seen.values()].filter(j => !j.removed && wanted(j.headline, j.description?.text)).map(j => ({ title: title(j.headline), company: j.employer?.name, url: j.webpage_url, applyUrl: j.application_details?.url, workplace: place(null, `${j.headline} ${j.workplace_model?.label || ''}`), location: [j.workplace_address?.municipality, 'Sweden'].filter(Boolean).join(', '), type: j.working_hours_type?.label, posted: iso(j.publication_date), description: plain(j.description?.text) }));
   } },
   { id: 'rwfa', name: 'Real Work From Anywhere', home: 'https://www.realworkfromanywhere.com', kind: 'board', async run() {
