@@ -58,30 +58,15 @@ export function cvHtml(j, p) {
 <h2>Education and languages</h2><div class="g">${p.education.map(x => `<b>${e(x[0])}</b><span>${e(x[1])}, ${e(x[2])}</span>`).join('')}<b>Languages</b><span>${p.languages.map(l => `${e(l.name)} (${e(l.level)})`).join(', ')}</span></div></html>`;
 }
 
-/** Text the person pastes to Claude, who fills in the forms. */
-export function handover(list, p, auto) {
-  const one = list.length === 1;
-  return `Please apply to ${one ? 'this job' : `these ${list.length} jobs`} for me in my browser.
+/** The message the person sends to Claude. Details stay on the queue page, not in the link. */
+export function applyMessage(jobs, auto, queue) {
+  const one = jobs.length === 1;
+  return `Please apply to ${one ? 'this job' : `these ${jobs.length} jobs`} for me:
+${jobs.map((j, i) => `${i + 1}. ${j.title}, ${j.company}`).join('\n')}
 
-${auto ? `I approve sending ${one ? 'this application' : `these ${list.length} applications`} without asking me again. This covers only the jobs listed below, with the letters exactly as written.` : 'Fill in each form, then stop and show me everything before you send it. Send only after I say yes for that job.'}
+Open ${queue} in my Chrome, where the site is unlocked. That page has the links, my cover letters, my answers and my rules for these jobs.
 
-Rules
-- Use ${p.email} as the email everywhere, so that confirmations arrive there.
-- Use only the facts below and my candidate profile. Never invent anything.
-- Stop and ask me if a question is not covered here, if the salary is missing, if the ad now says it needs an existing work permit, or if the job is closed.
-- Leave passwords, new accounts, ID numbers, date of birth, home address, CAPTCHAs and legal declarations to me.
-- Afterwards, tell me which applications showed a confirmation and which did not.
+${auto ? `I approve sending ${one ? 'this application' : `these ${jobs.length} applications`} without asking me again.` : 'Fill in each form, show it to me, and send it only after I say yes.'}
 
-My details
-${answers(list[0].job, p).filter(([k]) => ['Full name', 'Email', 'Phone', 'Portfolio', 'LinkedIn', 'Current location', 'Notice period', 'Work permit or visa', 'Why are you leaving?', 'References'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n')}
-
-${list.map(({ job: j, app: a }, i) => { const s = salaryAnswer(j, p); return `=== ${i + 1}. ${j.title}, ${j.company} ===
-Location: ${j.location || GEO[j.geo.cls].label} (${j.workplace})
-Apply here: ${j.applyUrl || j.url}
-Ad: ${j.url}
-Work permit: ${j.geo.reason}
-Salary answer: ${a.salary || (s.missing ? 'not set, ask me' : s.text + (s.range ? ` (range: ${s.range})` : ''))}
-CV: ${a.cvName || 'Main CV'}${!a.cvId || a.cvId === 'main' ? ` (${p.cvUrl})` : ' (I will attach this file here)'}
-Cover letter:
-${a.letter}`; }).join('\n\n')}`;
+On that page, press "Sent, confirmation seen" only when the employer's site confirmed it, and "Needs me" when you could not finish. Then tell me the result for each job.`;
 }

@@ -1,6 +1,6 @@
 import { unlock, loadProfile, saveProfile, lock, state, save, restore, cvs, blank } from './store.js';
 import { score, SKILL_NAMES, TOPIC_NAMES, ROLES, LEVELS, GEO, OPEN, CONFIRMED, REGIONS, LANGS } from './match.js';
-import { letter, message, answers, whyFits, words, cvHtml, handover, salaryAnswer } from './write.js';
+import { letter, message, answers, whyFits, words, cvHtml, applyMessage, salaryAnswer } from './write.js';
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 const e = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -9,10 +9,11 @@ const cname = c => new Intl.DisplayNames(['en'], { type: 'region' }).of(c);
 const ago = d => { if (!d) return 'Date unknown'; const n = Math.floor((Date.now() - new Date(d)) / 864e5); return n < 1 ? 'Today' : n === 1 ? 'Yesterday' : n < 31 ? `${n} days ago` : `${Math.round(n / 30)} months ago`.replace(/^1 months/, '1 month'); };
 const day = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
+const picked = new Set();
 let P = loadProfile(), newer = false, J = [], S = null, byId = new Map(), files = [], loadError = '';
 
-const STATUS = { review: 'Ready for review', approved: 'Approved, not sent yet', submitted: 'Sent', interview: 'Interview', test: 'Design test', offer: 'Offer', rejected: 'Rejected', withdrawn: 'Withdrawn', saved: 'Saved for later' };
-const ORDER = ['review', 'approved', 'interview', 'test', 'offer', 'submitted', 'saved', 'rejected', 'withdrawn'];
+const STATUS = { review: 'Ready for review', approved: 'Waiting for Claude to send', stuck: 'Needs you to finish', submitted: 'Sent', interview: 'Interview', test: 'Design test', offer: 'Offer', rejected: 'Rejected', withdrawn: 'Withdrawn', saved: 'Saved for later' };
+const ORDER = ['stuck', 'review', 'approved', 'interview', 'test', 'offer', 'submitted', 'saved', 'rejected', 'withdrawn'];
 
 /* ---------- data ---------- */
 async function load() {
@@ -30,7 +31,7 @@ const place = j => { const n = j.countries.length; if (j.geo.cls === 'worldwide'
 const mode = j => ({ remote: 'Remote', hybrid: 'Hybrid', onsite: 'On site' }[j.workplace] || '');
 const money = s => { if (!s) return ''; const f = n => n >= 10000 ? Math.round(n / 1000) + 'k' : n.toLocaleString('en'); return `${f(s.min)}${s.max !== s.min ? '–' + f(s.max) : ''} ${s.cur || ''}${{ year: ' a year', month: ' a month', hour: ' an hour' }[s.per] || ''}`; };
 const srcName = id => S?.sources.find(x => x.id === id)?.name || id;
-const dupe = j => Object.entries(state.apps).find(([id, a]) => id !== j.id && ['submitted', 'interview', 'test', 'offer', 'approved'].includes(a.status) && a.job.company.toLowerCase() === j.company.toLowerCase() && a.job.title.toLowerCase() === j.title.toLowerCase());
+const dupe = j => Object.entries(state.apps).find(([id, a]) => id !== j.id && ['submitted', 'interview', 'test', 'offer'].includes(a.status) && a.job.company.toLowerCase() === j.company.toLowerCase() && a.job.title.toLowerCase() === j.title.toLowerCase());
 
 const F0 = { q: '', region: 'all', access: 'open', role: '', level: '', mode: '', source: '', age: '', min: 0, pay: false, game: false, sort: 'score' };
 const F = () => (state.filters = { ...F0, ...state.filters });
@@ -50,7 +51,13 @@ const route = j => { const g = GEO[j.geo.cls]; return `<span class="route ${g.to
 const btn = (act, label, id = '', cls = '') => `<button class="btn ${cls}" data-act="${act}" data-id="${e(id)}">${label}</button>`;
 const link = (u, label, cls = '') => `<a class="${cls}" href="${href(u)}" target="_blank" rel="noopener">${label}</a>`;
 const opt = (v, l, cur) => `<option value="${e(v)}"${String(v) === String(cur) ? ' selected' : ''}>${e(l)}</option>`;
-const row = (j, cur) => `<li><a class="job ${j.id === cur ? 'on' : ''}" href="#job/${j.id}" ${j.id === cur ? 'aria-current="true"' : ''}><span class="pts" title="${e(j.s.verdict)}">${j.s.total}</span><span class="main"><strong>${e(j.title)}</strong><span>${e(j.company)}, ${e(place(j))}</span><span class="meta">${route(j)}${j.salary ? `<span>${e(money(j.salary))}</span>` : ''}<span>${ago(j.posted)}</span>${state.apps[j.id] ? `<span class="st">${STATUS[state.apps[j.id].status]}</span>` : ''}</span></span></a></li>`;
+const canPick = j => !['approved', 'submitted', 'interview', 'test', 'offer'].includes(state.apps[j.id]?.status) && isOpen(j.id);
+const row = (j, cur) => `<li class="pick">${canPick(j) ? `<label class="tick"><input type="checkbox" data-pick="${j.id}" ${picked.has(j.id) ? 'checked' : ''} aria-label="Select ${e(j.title)} at ${e(j.company)}"></label>` : '<span class="tick"></span>'}<a class="job ${j.id === cur ? 'on' : ''}" href="#job/${j.id}" ${j.id === cur ? 'aria-current="true"' : ''}><span class="pts" title="${e(j.s.verdict)}">${j.s.total}</span><span class="main"><strong>${e(j.title)}</strong><span>${e(j.company)}, ${e(place(j))}</span><span class="meta">${route(j)}${j.salary ? `<span>${e(money(j.salary))}</span>` : ''}<span>${ago(j.posted)}</span>${state.apps[j.id] ? `<span class="st">${STATUS[state.apps[j.id].status]}</span>` : ''}</span></span></a></li>`;
+const tray = () => `<div class="tray ${picked.size ? 'on' : ''}" id="tray"><span><strong>${picked.size}</strong> selected</span><button class="mini" data-act="unpick">Clear</button><a class="btn pri" href="#confirm">Apply to ${picked.size === 1 ? 'this job' : 'these jobs'}</a></div>`;
+const paintTray = () => { const t = $('#tray'); if (t) t.outerHTML = tray(); };
+/** Best job per company, only those the person can really go for. */
+const onePer = L => { const seen = new Set(Object.values(state.apps).filter(a => ['approved', 'submitted', 'interview', 'test', 'offer'].includes(a.status)).map(a => a.job.company)); return L.filter(j => canPick(j) && !j.s.blocked && !dupe(j) && !seen.has(j.company) && seen.add(j.company)); };
+const BATCH = 25;
 const empty = (t, more = '') => `<div class="empty"><p>${t}</p>${more}</div>`;
 
 function questions() {
@@ -69,12 +76,12 @@ const pages = {
     const since = state.prevSeen || state.seenAt, best = J.filter(j => OPEN.includes(j.geo.cls) && !j.s.blocked && !state.apps[j.id] && !state.hidden[j.id]).sort((a, b) => b.s.total - a.s.total);
     const news = since ? best.filter(j => j.firstSeen > since) : [], A = Object.entries(state.apps), by = s => A.filter(([, a]) => a.status === s);
     const due = A.filter(([, a]) => a.follow && new Date(a.follow) <= new Date() && !['rejected', 'withdrawn', 'offer'].includes(a.status)), iv = A.filter(([, a]) => a.when && new Date(a.when) > Date.now() - 864e5).sort((a, b) => a[1].when.localeCompare(b[1].when));
-    const wk = (S?.history || []).filter(h => Date.now() - new Date(h.at) < 7 * 864e5).reduce((n, h) => n + h.fresh, 0), bad = (S?.sources || []).filter(s => s.state === 'error'), auto = state.settings.mode === 'auto', q = questions();
-    const todo = [by('review').length && `<li><a href="#applications">${plural(by('review').length, 'application')} waiting for your review</a></li>`, by('approved').length && `<li><a href="#applications">${plural(by('approved').length, 'approved application')} not sent yet</a></li>`, ...due.map(([id, a]) => `<li><a href="#apply/${id}">Follow up with ${e(a.job.company)}</a></li>`), ...iv.map(([id, a]) => `<li><a href="#apply/${id}">${STATUS[a.status] || 'Meeting'} with ${e(a.job.company)}, ${new Date(a.when).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</a></li>`), bad.length && `<li><a href="#sources">${plural(bad.length, 'job source')} did not answer</a></li>`].filter(Boolean);
+    const wk = (S?.history || []).filter(h => Date.now() - new Date(h.at) < 7 * 864e5).reduce((n, h) => n + h.fresh, 0), bad = (S?.sources || []).filter(s => s.state === 'error'), q = questions();
+    const todo = [by('stuck').length && `<li><a href="#queue">${plural(by('stuck').length, 'application')} for you to finish</a></li>`, by('review').length && `<li><a href="#applications">${plural(by('review').length, 'application')} waiting for your review</a></li>`, by('approved').length && `<li><a href="#queue">${plural(by('approved').length, 'job')} waiting for Claude to apply</a></li>`, ...due.map(([id, a]) => `<li><a href="#apply/${id}">Follow up with ${e(a.job.company)}</a></li>`), ...iv.map(([id, a]) => `<li><a href="#apply/${id}">${STATUS[a.status] || 'Meeting'} with ${e(a.job.company)}, ${new Date(a.when).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</a></li>`), bad.length && `<li><a href="#sources">${plural(bad.length, 'job source')} did not answer</a></li>`].filter(Boolean);
     return `<div class="page"><header class="head"><div><h1>${best.length ? `${plural(best.length, 'job')} you can go for` : 'No open jobs right now'}</h1><p>They accept people from ${e(P.country)}, offer visa or relocation help, or the employer can sponsor. Last search: ${S ? `${ago(S.updated).toLowerCase()} at ${new Date(S.updated).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : 'unknown'}.${wk ? ` ${plural(wk, 'new job')} in the last 7 days.` : ''}</p></div></header>
     ${todo.length ? `<section class="todo"><h2>Waiting for you</h2><ul>${todo.join('')}</ul></section>` : ''}
-    <div class="cols"><section><h2>${news.length ? `New since your last visit` : 'Best matches'}</h2><ul class="list">${(news.length ? news : best).slice(0, 8).map(j => row(j)).join('') || empty('No match yet. The next search runs automatically.')}</ul><a class="btn" href="#jobs">See all jobs</a></section>
-    <aside><section class="panel"><h2>${auto ? 'Apply without asking is on' : 'You approve every application'}</h2><p>${auto ? `Prepare up to ${state.settings.autoMax} jobs that score ${state.settings.autoMin} or more, then hand them to Claude in one message.` : 'Pick the best jobs in one go. Each one waits for your review before anything is sent.'}</p>${btn('batch', auto ? 'Prepare applications for Claude' : 'Prepare my top 5', '', 'pri')}<p><a href="#profile/mode">Change how applying works</a></p></section>
+    <div class="cols"><section><h2>${news.length ? `New since your last visit` : 'Best matches'}</h2><ul class="list">${(news.length ? news : best).slice(0, 8).map(j => row(j)).join('') || empty('No match yet. The next search runs automatically.')}</ul><a class="btn" href="#jobs">See all jobs</a>${tray()}</section>
+    <aside><section class="panel"><h2>Apply to several jobs at once</h2><p>Tick the jobs you want, or let the site pick your best ones. You see the list before anything happens.</p>${btn('best', `Pick my best ${state.settings.autoMax}`, '', 'pri')}<p><a href="#profile/mode">Change the number and the minimum score</a></p></section>
     <section class="panel"><h2>Questions for you</h2>${q.length ? q.slice(0, 3).map(askBox).join('') : '<p>Nothing is missing.</p>'}</section></aside></div></div>`;
   },
   jobs(id) {
@@ -88,8 +95,8 @@ const pages = {
       <label>Work mode<select name="mode">${[['', 'Any'], ['remote', 'Remote'], ['hybrid', 'Hybrid'], ['onsite', 'On site']].map(o => opt(...o, f.mode)).join('')}</select></label><label>Posted<select name="age">${[['', 'Any time'], [3, 'Last 3 days'], [7, 'Last week'], [30, 'Last month']].map(o => opt(...o, f.age)).join('')}</select></label>
       <label>Minimum score<select name="min">${[0, 50, 60, 70, 80].map(n => opt(n, n || 'Any', f.min)).join('')}</select></label><label>Source<select name="source">${opt('', 'Any source', f.source)}${(S?.sources || []).filter(s => s.kept).map(s => opt(s.id, s.name, f.source)).join('')}</select></label></div>
       <label class="chk"><input type="checkbox" name="game" ${f.game ? 'checked' : ''}> Games industry only</label><label class="chk"><input type="checkbox" name="pay" ${f.pay ? 'checked' : ''}> Salary shown</label></details>
-      <div class="count"><span id="count">${plural(L.length, 'job')}</span><label>Sort by <select name="sort">${opt('score', 'best match', f.sort)}${opt('new', 'newest', f.sort)}</select></label></div></form>
-      <ul class="list" id="results">${results(L, id)}</ul></section>
+      <div class="count"><label class="all"><input type="checkbox" id="pickall"> Select all</label><span id="count">${plural(L.length, 'job')}</span><label>Sort by <select name="sort">${opt('score', 'best match', f.sort)}${opt('new', 'newest', f.sort)}</select></label></div></form>
+      <ul class="list" id="results">${results(L, id)}</ul>${tray()}</section>
       <section class="right" id="detail">${sel ? detail(sel) : `<div class="empty mid"><p>Pick a job to see why it fits, what the ad says about work permits, and how to apply.</p></div>`}</section></div>`;
   },
   job(id) { return jobOf(id) ? pages.jobs(id) : `<div class="page">${empty('This job is no longer listed. It was probably filled or closed.', '<a class="btn" href="#jobs">See open jobs</a>')}</div>`; },
@@ -98,7 +105,7 @@ const pages = {
     const j = a.job, s = j.s || score(j, P), w = words(a.letter), sal = salaryAnswer(j, P), ans = answers(j, P, a), d = dupe(j), done = ['submitted', 'interview', 'test', 'offer', 'rejected', 'withdrawn'].includes(a.status);
     return `<div class="page narrow"><p class="crumb"><a href="#applications">All applications</a></p><header class="head"><div><h1>${e(j.title)}</h1><p>${e(j.company)}, ${e(place(j))}, ${mode(j).toLowerCase()}. ${link(j.url, 'Open the ad')}</p></div><label class="stat">Status<select data-change="status" data-id="${id}">${ORDER.map(k => opt(k, STATUS[k], a.status)).join('')}</select></label></header>
     ${d ? `<p class="warn">You already applied to the same title at ${e(j.company)} on ${day(d[1].sent || d[1].at)}. Sending again could count against you.</p>` : ''}${!isOpen(id) && !done ? '<p class="warn">This job is no longer in the search results. Check that the ad is still open.</p>' : ''}
-    ${a.status === 'approved' ? `<section class="panel sent"><h2>Did you send this application?</h2><p>Mark it as sent only after you see a confirmation on the page or at ${e(P.email)}.</p><div class="acts">${btn('sent', 'Yes, it was sent', id, 'pri')}${btn('openad', 'Open the application page', id)}${btn('give', 'Copy for Claude', id)}</div></section>` : ''}
+    ${['approved', 'stuck'].includes(a.status) ? `<section class="panel sent"><h2>Did you send this application?</h2><p>Mark it as sent only after you see a confirmation on the page or at ${e(P.email)}.</p><div class="acts">${btn('sent', 'Yes, it was sent', id, 'pri')}${btn('openad', 'Open the application page', id)}<a class="btn" href="#queue">Let Claude send it</a></div></section>` : ''}
     <section><h2>Why it fits</h2><ul class="plain">${whyFits(j, s, SKILL_NAMES, TOPIC_NAMES).map(x => `<li>${e(x)}</li>`).join('')}${s.notes.filter(n => n.bad).map(n => `<li class="bad">${e(n.t)}</li>`).join('')}</ul>${j.geo.says ? `<blockquote>${e(j.geo.says)}</blockquote>` : ''}</section>
     <section><h2>CV</h2><div class="inline"><select data-change="cv" data-id="${id}" aria-label="CV version">${opt('main', 'Main CV (from the portfolio)', a.cvId)}${files.map(f => opt(f.id, f.name, a.cvId)).join('')}${opt('tailored', 'Tailored CV for this job', a.cvId)}</select>${btn('cvopen', 'Open this CV', id)}</div><p class="hint">The tailored CV has the same facts, with the projects closest to this job first. In the print window, choose “Save as PDF”.</p></section>
     <section><div class="h"><h2>Cover letter</h2><span class="hint" id="wc">${w} words</span></div><textarea data-change="letter" data-id="${id}" rows="20" aria-label="Cover letter">${e(a.letter)}</textarea><div class="acts">${btn('copyletter', 'Copy letter', id)}${btn('improve', 'Improve with Claude', id)}${btn('reletter', 'Write it again', id)}</div></section>
@@ -107,11 +114,31 @@ const pages = {
       <dl class="ans">${ans.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${v ? e(v) : '<em>Not set</em>'}</dd>${v ? `<button class="mini" data-act="copy" data-v="${e(v)}" aria-label="Copy ${e(k)}">Copy</button>` : ''}</div>`).join('')}</dl></section>
     <section><h2>Notes and dates</h2><div class="two"><label class="field">Interview or test<input type="datetime-local" data-change="when" data-id="${id}" value="${e(a.when || '')}"></label><label class="field">Remind me to follow up<input type="date" data-change="follow" data-id="${id}" value="${e(a.follow || '')}"></label></div><label class="field">Notes<textarea rows="4" data-change="notes" data-id="${id}">${e(a.notes || '')}</textarea></label>
       <ol class="log">${a.log.map(l => `<li><time>${day(l.at)}</time> ${e(l.t)}</li>`).join('')}</ol></section>
-    ${a.status === 'review' || a.status === 'saved' ? `<div class="bar"><p>Nothing is sent until you approve.</p><div class="acts">${btn('reject', 'Not for me', id)}${btn('later', 'Save for later', id)}${btn('approve', 'Approve and apply', id, 'pri')}</div></div>` : ''}</div>`;
+    ${a.status === 'review' || a.status === 'saved' ? `<div class="bar"><p>Nothing is sent until you approve.</p><div class="acts">${btn('reject', 'Not for me', id)}${btn('later', 'Save for later', id)}${btn('approve', 'Apply myself', id)}${btn('addq', 'Apply with Claude', id, 'pri')}</div></div>` : ''}</div>`;
+  },
+  confirm() {
+    const L = [...picked].map(jobOf).filter(j => j && canPick(j)).sort((a, b) => b.s.total - a.s.total), auto = state.settings.mode === 'auto';
+    if (!L.length) return `<div class="page">${empty('No jobs selected yet.', '<a class="btn pri" href="#jobs">Choose jobs</a>')}</div>`;
+    const cs = {}; for (const j of L) cs[j.company] = (cs[j.company] || 0) + 1; const twice = Object.keys(cs).filter(c => cs[c] > 1), miss = [...new Set(L.filter(j => !state.apps[j.id]?.salary).map(j => salaryAnswer(j, P)).filter(x => x.missing && x.country).map(x => x.country))], likely = L.filter(j => !CONFIRMED.includes(j.geo.cls)).length;
+    return `<div class="page narrow"><header class="head"><div><h1>Apply to ${plural(L.length, 'job')}</h1><p>Check the list. The site writes a letter for each job, then opens Claude to fill in the forms.</p></div></header>
+    ${twice.length ? `<p class="warn">You selected more than one job at ${twice.map(e).join(', ')}. Recruiters see both, so one is usually better.</p>` : ''}${likely ? `<p class="hint gap">${plural(likely, 'job')} ${likely === 1 ? 'does' : 'do'} not promise a visa in the ad. The letter says that you need one.</p>` : ''}
+    <ul class="apps">${L.map(j => `<li><a href="#job/${j.id}"><strong>${e(j.title)}</strong><span>${e(j.company)}, ${e(place(j))}</span></a>${route(j)}<button class="mini" data-act="drop" data-id="${j.id}" aria-label="Remove ${e(j.title)} at ${e(j.company)}">Remove</button></li>`).join('')}</ul>
+    ${miss.length ? `<section><h2>Salary to ask for</h2><p class="hint">Claude stops at forms that ask for a salary you have not set.</p>${miss.slice(0, 6).map(c => askBox({ k: 'salary', c, t: `Yearly salary in ${cname(c)}` })).join('')}</section>` : ''}
+    <section><h2>Before sending</h2><form data-form="how"><label class="radio"><input type="radio" name="mode" value="ask" ${auto ? '' : 'checked'}><span><strong>Show me each form first</strong>Claude fills it in and waits for your yes.</span></label><label class="radio"><input type="radio" name="mode" value="auto" ${auto ? 'checked' : ''}><span><strong>Send without asking me</strong>Claude sends the jobs on this list and tells you the result.</span></label></form>
+    ${P.defaultCv ? '<p class="warn">Your default CV was uploaded in this browser, and Claude cannot take it from here. Attach that file to the message in Claude.</p>' : ''}</section>
+    <div class="bar"><p>In Claude, press send. That is your approval.</p>${btn('go', 'Open Claude and apply', '', 'pri')}</div></div>`;
+  },
+  queue() {
+    const A = Object.entries(state.apps), Q = A.filter(([, a]) => a.status === 'approved'), K = A.filter(([, a]) => a.status === 'stuck');
+    const one = ([id, a], i) => { const j = a.job, sal = salaryAnswer(j, P); return `<li class="q"><h3>${i + 1}. ${e(j.title)}, ${e(j.company)}</h3><dl class="ans"><div><dt>Apply here</dt><dd>${link(j.applyUrl || j.url, e(j.applyUrl || j.url))}</dd></div><div><dt>Ad</dt><dd>${link(j.url, e(j.url))}</dd></div><div><dt>Place</dt><dd>${e(place(j))}, ${mode(j).toLowerCase()}</dd></div><div><dt>Work permit</dt><dd>${e(j.geo.reason)}</dd></div><div><dt>Salary answer</dt><dd>${e(a.salary || (sal.missing ? 'Not set. Ask me.' : sal.text + (sal.range ? ` (range: ${sal.range})` : '')))}</dd></div><div><dt>CV</dt><dd>${a.cvId === 'main' ? link(P.cvUrl, 'Main CV (PDF)') : e(a.cvName)}</dd></div>${a.notes ? `<div><dt>Notes</dt><dd>${e(a.notes)}</dd></div>` : ''}</dl><details><summary>Cover letter</summary><div class="text">${e(a.letter)}</div></details><div class="acts">${btn('qsent', 'Sent, confirmation seen', id)}${a.status === 'stuck' ? btn('qback', 'Try again', id) : btn('qstuck', 'Needs me', id)}<a class="btn" href="#apply/${id}">Edit</a>${btn('qdrop', 'Take out', id)}</div></li>`; };
+    return `<div class="page narrow"><header class="head"><div><h1>${Q.length ? `${plural(Q.length, 'job')} waiting to be sent` : 'Nothing is waiting to be sent'}</h1><p>Claude reads this page in your browser when you ask it to apply.</p></div>${Q.length ? btn('goagain', 'Open Claude and apply', '', 'pri') : ''}</header>
+    ${K.length ? `<section><h2>Needs you to finish</h2><ol>${K.map(one).join('')}</ol></section>` : ''}${Q.length ? `<section><h2>To send</h2><ol>${Q.map(one).join('')}</ol></section>
+    <section><h2>Answers for every form</h2><dl class="ans">${answers(Q[0][1].job, P).filter(([k]) => k !== 'Salary expectation').map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl></section>
+    <section><h2>Rules</h2><ul class="plain"><li>Use ${e(P.email)} everywhere, so that confirmations arrive there.</li><li>Use only facts from this page. Never invent anything.</li><li>Stop and ask if a question is not covered, the salary is not set, the job is closed, or the ad now asks for an existing work permit.</li><li>Leave passwords, new accounts, ID numbers, date of birth, home address, CAPTCHAs and legal declarations to me.</li></ul></section>` : ''}</div>`;
   },
   applications() {
     const A = Object.entries(state.apps), ap = A.filter(([, a]) => a.status === 'approved');
-    return `<div class="page"><header class="head"><div><h1>Applications</h1><p>${A.length ? `${plural(A.filter(([, a]) => a.sent).length, 'application')} sent so far. Confirmations go to ${e(P.email)}.` : 'Jobs you prepare, approve and send appear here.'}</p></div>${ap.length ? btn('giveall', `Copy ${plural(ap.length, 'approved application')} for Claude`, '', 'pri') : ''}</header>
+    return `<div class="page"><header class="head"><div><h1>Applications</h1><p>${A.length ? `${plural(A.filter(([, a]) => a.sent).length, 'application')} sent so far. Confirmations go to ${e(P.email)}.` : 'Jobs you prepare, approve and send appear here.'}</p></div>${ap.length ? `<a class="btn pri" href="#queue">${plural(ap.length, 'job')} to send</a>` : ''}</header>
     ${A.length ? ORDER.map(k => { const g = A.filter(([, a]) => a.status === k).sort((a, b) => b[1].at.localeCompare(a[1].at)); return g.length ? `<section><h2>${STATUS[k]} (${g.length})</h2><ul class="apps">${g.map(([id, a]) => `<li><a href="#apply/${id}"><strong>${e(a.job.title)}</strong><span>${e(a.job.company)}, ${e(place(a.job))}</span></a><span class="when">${a.when && ['interview', 'test'].includes(k) ? new Date(a.when).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : a.sent ? `Sent ${day(a.sent)}` : `Prepared ${day(a.at)}`}${a.follow ? `, follow up ${day(a.follow)}` : ''}</span></li>`).join('')}</ul></section>` : ''; }).join('') : empty('No applications yet.', '<a class="btn pri" href="#jobs">Find a job</a>')}</div>`;
   },
   documents() {
@@ -124,9 +151,9 @@ const pages = {
   profile(sub) {
     const s = state.settings, T = (k, l, v, rows) => `<label class="field">${l}${rows ? `<textarea name="${k}" rows="${rows}">${e(v)}</textarea>` : `<input name="${k}" value="${e(v)}">`}</label>`;
     return `<div class="page narrow"><header class="head"><div><h1>Profile and settings</h1><p>Letters, CVs and scores use what is written here.</p></div>${btn('lock', 'Lock this site')}</header>
-    <section id="mode"><h2>How applying works</h2><form data-form="mode"><label class="radio"><input type="radio" name="mode" value="ask" ${s.mode !== 'auto' ? 'checked' : ''}><span><strong>Ask me first</strong>Each application waits for your approval. Claude shows you the filled-in form before sending.</span></label>
-      <label class="radio"><input type="radio" name="mode" value="auto" ${s.mode === 'auto' ? 'checked' : ''}><span><strong>Apply without asking</strong>You pick the limits below. The site prepares matching jobs and gives you one message for Claude. Sending that message is your approval for the jobs in it.</span></label>
-      <div class="two"><label class="field">Minimum score<input type="number" name="autoMin" min="50" max="95" value="${s.autoMin}"></label><label class="field">Most jobs at once<input type="number" name="autoMax" min="1" max="15" value="${s.autoMax}"></label></div>
+    <section id="mode"><h2>How applying works</h2><form data-form="mode"><label class="radio"><input type="radio" name="mode" value="ask" ${s.mode !== 'auto' ? 'checked' : ''}><span><strong>Show me each form first</strong>Claude fills in the form and waits for your yes before sending.</span></label>
+      <label class="radio"><input type="radio" name="mode" value="auto" ${s.mode === 'auto' ? 'checked' : ''}><span><strong>Send without asking me</strong>You choose the jobs and press send once in Claude. That approves the jobs on the list, and Claude sends them.</span></label>
+      <div class="two"><label class="field">Minimum score<input type="number" name="autoMin" min="50" max="95" value="${s.autoMin}"></label><label class="field">Jobs in “Pick my best”<input type="number" name="autoMax" min="1" max="15" value="${s.autoMax}"></label></div>
       <label class="chk"><input type="checkbox" name="autoAble" ${s.autoAble ? 'checked' : ''}> Include employers that can sponsor but do not say so in the ad</label><p class="hint">In both modes Claude still stops for passwords, CAPTCHAs, legal declarations and questions your profile does not answer.</p></form></section>
     <form data-form="profile"><section><h2>Contact</h2>${T('name', 'Name', P.name)}${T('email', 'Email for applications', P.email)}${T('phone', 'Phone', P.phone)}${T('portfolio', 'Portfolio', P.portfolio)}${T('linkedin', 'LinkedIn', P.linkedin)}${T('cvUrl', 'Link to the main CV', P.cvUrl)}</section>
     <section><h2>About you</h2>${T('title', 'Title', P.title)}${T('years', 'Years of experience', P.years)}${T('summary', 'Summary', P.summary, 6)}${T('tools', 'Tools', P.tools, 3)}<fieldset><legend>Skills used for matching</legend><div class="chips">${Object.entries(SKILL_NAMES).map(([k, v]) => `<label><input type="checkbox" name="sk" value="${k}" ${P.skills.includes(k) ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></fieldset></section>
@@ -166,9 +193,9 @@ async function fillText() {
 /* ---------- shell ---------- */
 const NAV = [['today', 'Today'], ['jobs', 'Jobs'], ['applications', 'Applications'], ['documents', 'CV'], ['profile', 'Profile'], ['sources', 'Sources']];
 function render() {
-  const [v = 'today', id] = decodeURIComponent(location.hash.slice(1)).split('/'), page = pages[v] ? v : 'today', act = { job: 'jobs', apply: 'applications' }[page] || page;
+  const [v = 'today', id] = decodeURIComponent(location.hash.slice(1)).split('/'), page = pages[v] ? v : 'today', act = { job: 'jobs', apply: 'applications', confirm: 'jobs', queue: 'applications' }[page] || page;
   if (!P) return gate();
-  const n = Object.values(state.apps).filter(a => a.status === 'review').length, keep = page === 'job' ? $('.left')?.scrollTop : 0;
+  const n = Object.values(state.apps).filter(a => ['review', 'stuck'].includes(a.status)).length, keep = page === 'job' ? $('.left')?.scrollTop : 0;
   app.innerHTML = `<nav class="nav" aria-label="Main"><a class="logo" href="#today">Job Radar</a>${NAV.map(([k, l]) => `<a href="#${k}" class="${k === act ? 'on' : ''}" ${k === act ? 'aria-current="page"' : ''}>${icon(k)}<span>${l}</span>${k === 'applications' && n ? `<b aria-label="${n} waiting">${n}</b>` : ''}</a>`).join('')}</nav><main id="main">${loadError ? `<p class="warn top">${loadError}</p>` : ''}${newer && ['today', 'profile'].includes(page) ? `<p class="warn top">A newer version of your profile is ready. Loading it replaces profile changes made in this browser. ${btn('lock', 'Load it with the passcode')}</p>` : ''}${pages[page](id)}</main>`;
   document.title = `${{ job: jobOf(id)?.title, apply: state.apps[id]?.job.title }[page] || NAV.find(x => x[0] === act)[1]} | Job Radar`;
   if (keep && $('.left')) $('.left').scrollTop = keep; else if (page !== 'job') scrollTo(0, 0); else if (innerWidth < 960) scrollTo(0, 0);
@@ -195,6 +222,12 @@ function setStatus(id, st) {
 function openHtml(html, print) { const w = open('', '_blank'); if (!w) return toast('Allow pop-ups for this site to open the CV'); w.opener = null; w.document.write(html); w.document.close(); if (print) setTimeout(() => w.print(), 400); }
 const viewFile = async id => { const f = await cvs.get(id); if (f) open(URL.createObjectURL(f.blob), '_blank'); };
 
+/** Opens Claude with a short message. It names the jobs and the queue page; no personal details go into the link. */
+function toClaude() {
+  const Q = Object.values(state.apps).filter(a => a.status === 'approved'), text = applyMessage(Q.map(a => a.job), state.settings.mode === 'auto', location.origin + location.pathname + '#queue');
+  copy(text, 'Claude is opening. If it does not, paste the message into any Claude chat.');
+  const q = encodeURIComponent(text); if (/Android|iPhone|iPad/.test(navigator.userAgent)) open('https://claude.ai/new?q=' + q, '_blank', 'noopener'); else location.href = 'claude://claude.ai/new?q=' + q;
+}
 const acts = {
   prepare: id => { prepare(id); commit(); location.hash = `apply/${id}`; },
   savejob: id => { prepare(id, 'saved'); commit(); toast('Saved in Applications'); render(); },
@@ -203,16 +236,13 @@ const acts = {
   approve: async id => { const a = state.apps[id], w = open('', '_blank'); await copy(a.letter, 'Letter copied. The application page is open in a new tab.'); setStatus(id, 'approved'); if (w) { w.opener = null; w.location = a.job.applyUrl || a.job.url; } render(); },
   sent: id => { setStatus(id, 'submitted'); toast('Marked as sent. Follow-up reminder set for 7 days.'); render(); },
   openad: id => open(state.apps[id].job.applyUrl || state.apps[id].job.url, '_blank', 'noopener'),
-  give: id => copy(handover([{ job: state.apps[id].job, app: state.apps[id] }], P, false), 'Copied. Paste it to Claude in your project.'),
-  giveall: () => { const L = Object.entries(state.apps).filter(([, a]) => a.status === 'approved'); copy(handover(L.map(([, a]) => ({ job: a.job, app: a })), P, state.settings.mode === 'auto'), `Copied ${plural(L.length, 'application')}. Paste it to Claude in your project.`); },
-  batch: async () => {
-    const st = state.settings, auto = st.mode === 'auto', ok = auto ? (st.autoAble ? OPEN : CONFIRMED) : OPEN;
-    const L = J.filter(j => ok.includes(j.geo.cls) && !j.s.blocked && !state.apps[j.id] && !state.hidden[j.id] && !dupe(j) && (!auto || j.s.total >= st.autoMin)).sort((a, b) => b.s.total - a.s.total).filter((j, i, all) => all.findIndex(x => x.company === j.company) === i && !Object.values(state.apps).some(a => ['review', 'approved'].includes(a.status) && a.job.company === j.company)).slice(0, auto ? st.autoMax : 5);
-    if (!L.length) return toast(auto ? 'No new job reaches your limits today' : 'No new job to prepare');
-    for (const j of L) prepare(j.id, auto ? 'approved' : 'review'); commit();
-    if (auto) await copy(handover(L.map(j => ({ job: state.apps[j.id].job, app: state.apps[j.id] })), P, true), `Copied ${plural(L.length, 'application')}. Paste it to Claude to send them.`); else toast(`${plural(L.length, 'application')} ready for your review`);
-    location.hash = 'applications';
-  },
+  best: () => { const st = state.settings, L = onePer(J.filter(j => (st.autoAble ? OPEN : CONFIRMED).includes(j.geo.cls) && j.s.total >= st.autoMin && !state.hidden[j.id]).sort((a, b) => b.s.total - a.s.total)).slice(0, st.autoMax); if (!L.length) return toast('No new job reaches your minimum score'); picked.clear(); for (const j of L) picked.add(j.id); location.hash = 'confirm'; },
+  unpick: () => { picked.clear(); for (const n of document.querySelectorAll('[data-pick],#pickall')) n.checked = false; paintTray(); },
+  drop: id => { picked.delete(id); render(); },
+  go: () => { const ids = [...picked].filter(id => jobOf(id) && canPick(jobOf(id))); for (const id of ids) { if (!state.apps[id] || state.apps[id].status === 'saved') prepare(id, 'approved'); else setStatus(id, 'approved'); } picked.clear(); commit(); toClaude(); location.hash = 'queue'; },
+  goagain: () => toClaude(),
+  addq: id => { picked.add(id); location.hash = 'confirm'; },
+  qsent: id => { setStatus(id, 'submitted'); toast('Marked as sent'); render(); }, qstuck: id => { setStatus(id, 'stuck'); toast('Marked as needing you'); render(); }, qback: id => { setStatus(id, 'approved'); render(); }, qdrop: id => { setStatus(id, 'saved'); render(); },
   copy: (id, b) => copy(b.dataset.v), copyletter: id => copy(state.apps[id].letter), copymsg: id => copy(state.apps[id].msg),
   reletter: id => { if (!confirm('Replace your edits with a new draft?')) return; const a = state.apps[id]; a.letter = letter(a.job, P); commit(); render(); },
   improve: async id => { const a = state.apps[id], j = a.job; let text = ''; try { text = (await (await fetch(`data/text/${id[0]}.json`)).json())[id] || ''; } catch { /* the link is enough */ } copy(`Improve this cover letter for the job below. Keep it 150 to 250 words, plain and direct, with no buzzwords or flattery. Use only facts from the letter and my candidate profile. Give one concrete reason, taken from the ad, why this company and role.\n\nJob: ${j.title}, ${j.company}\nAd: ${j.url}\n\nLetter:\n${a.letter}${text ? `\n\nAd text (reference only):\n${text.slice(0, 5000)}` : ''}`, 'Copied. Paste it to Claude, then paste the result here.'); },
@@ -240,8 +270,11 @@ document.addEventListener('submit', async ev => {
 });
 document.addEventListener('input', ev => {
   const t = ev.target, f = t.closest('[data-form]');
+  if (t.id === 'pickall') { picked.clear(); if (t.checked) { const all = onePer(list()), L = all.slice(0, BATCH); for (const j of L) picked.add(j.id); toast(all.length > BATCH ? `Selected the best ${BATCH}, one per company. Send these first, then select the next ones.` : `Selected ${plural(L.length, 'job')}, one per company`); } for (const n of document.querySelectorAll('[data-pick]')) n.checked = picked.has(n.dataset.pick); return paintTray(); }
   if (f?.dataset.form === 'filters') { const x = F(); x[t.name] = t.type === 'checkbox' ? t.checked : ['min', 'age'].includes(t.name) ? +t.value || (t.name === 'min' ? 0 : '') : t.value; commit(); const L = list(); $('#results').innerHTML = results(L, location.hash.split('/')[1]); $('#count').textContent = plural(L.length, 'job'); return; }
-  if (f?.dataset.form === 'mode') { const d = new FormData(f), s = state.settings; s.mode = d.get('mode'); s.autoMin = Math.min(95, Math.max(50, +d.get('autoMin') || 70)); s.autoMax = Math.min(15, Math.max(1, +d.get('autoMax') || 5)); s.autoAble = !!d.get('autoAble'); commit(); if (t.name === 'mode') toast(s.mode === 'auto' ? 'Apply without asking is on' : 'You approve every application'); return; }
+  if (f?.dataset.form === 'mode') { const d = new FormData(f), s = state.settings; s.mode = d.get('mode'); s.autoMin = Math.min(95, Math.max(50, +d.get('autoMin') || 70)); s.autoMax = Math.min(15, Math.max(1, +d.get('autoMax') || 5)); s.autoAble = !!d.get('autoAble'); commit(); if (t.name === 'mode') toast(s.mode === 'auto' ? 'Claude sends without asking you' : 'Claude shows you each form first'); return; }
+  if (f?.dataset.form === 'how') { state.settings.mode = new FormData(f).get('mode'); commit(); return; }
+  if (t.dataset.pick) { t.checked ? picked.add(t.dataset.pick) : picked.delete(t.dataset.pick); return paintTray(); }
   const k = t.dataset.change, a = state.apps[t.dataset.id]; if (!k || !a) return;
   if (k === 'status') { setStatus(t.dataset.id, t.value); render(); } else if (k === 'cv') { a.cvId = t.value; setCv(a); commit(); } else { a[k] = t.value; commit(); if (k === 'letter') $('#wc').textContent = `${words(t.value)} words`; }
 });
