@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { plain, decode } from '../site/lib/text.js';
 import { makeSalary } from '../site/lib/salary.js';
 import { classifyRole } from '../site/lib/roles.js';
@@ -28,13 +29,26 @@ const nice = s => s.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 /** "Product designer confirmé(e) (H/F) – UX/UI, Figma / Tunis" -> "Product designer confirmé(e)" */
 export const shortTitle = t => title(t).replace(/\s+[–—|]\s.*$/, '').replace(/\s+\/\s+[^/]*$/, '').replace(/\s*\((?:h\/f|f\/h|m\/f|f\/m)[^)]*\)/ig, '').trim();
 const TN_MODE = m => /t[ée]l[ée]travail|remote/i.test(m) && !/hybride|sur site/i.test(m) ? 'remote' : /hybride/i.test(m) ? 'hybrid' : 'onsite';
-async function tunisian(list, base) {
+export async function tunisian(list, base) {
   const found = list.filter(j => wanted(shortTitle(j.t)) && !/\b(formateur|formatrice|enseignant)/i.test(j.t));
   return pool(found, 2, async j => {
     let text = ''; try { if (j.md?.startsWith(base)) text = await get(j.md, { json: false }); await sleep(400); } catch { /* the title and place are still useful */ }
     const years = text.match(/\*\*Expérience\s*:?\*\*\s*:?\s*(.*)/)?.[1], body = plain(text.split(/^## Description\s*$/m)[1] || '');
     return { title: shortTitle(j.t), company: j.company, url: j.url, workplace: TN_MODE(j.mode), location: `${j.city}, Tunisie`.replace(/, Tunisie, Tunisie$/, ', Tunisie'), type: j.type, posted: iso(j.posted), description: body && years && /\d/.test(years) ? `${body}\n\nExpérience : ${years.match(/\d+/)[0]} ans d'expérience` : body };
   });
+}
+/** pipeline/feeds/<id>.json = { updated, jobs: [{ title, company, url, location, workplace, posted, description }] } */
+export function readFeed(id, now = Date.now()) {
+  let f; try { f = JSON.parse(fs.readFileSync(new URL(`./feeds/${id}.json`, import.meta.url))); } catch { return Object.assign([], { note: 'Nothing received yet' }); }
+  const days = (now - new Date(f.updated)) / 864e5; if (!(days < 8)) throw new Error(`the daily task last sent jobs on ${String(f.updated).slice(0, 10)}`);
+  return Object.assign(f.jobs.map(j => ({ workplace: null, description: '', ...j })), { note: `Read by the daily task on ${f.updated.slice(0, 10)}` });
+}
+/** The public list on tanitjobs.com/llms-full.txt -> raw jobs. */
+export async function tanitJobs() {
+  const x = await get('https://www.tanitjobs.com/llms-full.txt', { json: false });
+  const list = x.split('\n').filter(l => /^- .* \| https:\/\/www\.tanitjobs\.com\/job\//.test(l)).map(l => { const [t, company, city, type, posted, url, md, mode = ''] = l.slice(2).split(' | ').map(v => v.trim()); return { t, company, city, type, posted, url, md, mode }; });
+  if (list.length < 50) throw new Error('the list of ads has a new format');
+  return tunisian(list, 'https://www.tanitjobs.com/offres-md/');
 }
 /** Jobgether lists a place together with every region above it: "Europe, EMEA, Spain" means Spain. */
 export function jobgetherPlace(l = '') {
@@ -122,7 +136,11 @@ export const SOURCES = [
     const x = await get('https://workwithindies.com/careers/rss.xml', { json: false });
     return items(x).map(i => { const m = xml(i, 'title').match(/^(.*?) is hiring (?:an? )?(.*?) to work from (.*)$/); return m && { title: title(m[2]), company: m[1], url: xml(i, 'link'), workplace: /anywhere|remote/i.test(m[3]) ? 'remote' : null, location: /^anywhere$/i.test(m[3]) ? 'Worldwide' : m[3], posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')) }; }).filter(Boolean);
   } },
-  // Keejob publishes a full list of open ads (one line each) plus a text version of every ad, made for automatic reading. TanitJobs has the same but refuses GitHub's servers, so it is a link on the site.
+  // Keejob publishes a full list of open ads (one line each) plus a text version of every ad, made for automatic reading.
+  // TanitJobs has the same but refuses GitHub's servers, and LinkedIn only sends jobs by email. Claude's daily task
+  // reads both and saves what it finds in pipeline/feeds; these two sources only read those files.
+  { id: 'tanitjobs', name: 'TanitJobs (Tunisia)', home: 'https://www.tanitjobs.com', kind: 'board', async run() { return readFeed('tanitjobs'); } },
+  { id: 'linkedin', name: 'LinkedIn alerts', home: 'https://www.linkedin.com/jobs/', kind: 'board', async run() { return readFeed('linkedin'); } },
   { id: 'keejob', name: 'Keejob (Tunisia)', home: 'https://www.keejob.com', kind: 'board', async run() {
     const x = await get('https://www.keejob.com/llms-full.txt', { json: false });
     const list = [...x.matchAll(/^- \[(.+?)\]\((https:\/\/www\.keejob\.com\/offres-emploi\/[^)]+)\.md\): (.*)$/gm)].map(([, t, base, rest]) => { const [company, city, type, mode = '', date = ''] = rest.replace(/\\/g, '').split(' · '); return { t, company, city, type, mode, posted: date.replace(/\D*(\d{4}-\d\d-\d\d).*/, '$1'), url: base + '/', md: base + '.md' }; });

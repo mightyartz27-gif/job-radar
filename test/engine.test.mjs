@@ -110,3 +110,8 @@ test('Tunisian boards and Jobgether places', async () => {
   assert.equal(el('Tunis, Tunisie', 'remote'), 'local');
   assert.equal(detectLang('Vi söker dig som är en UX-designer och som vill jobba med att utveckla våra digitala tjänster. Du kommer att arbeta i ett team med utvecklare och det är viktigt att du har erfarenhet av design. Hos oss får du en trygg anställning med goda förmåner och ett varierande arbete.'), 'sv');
 });
+
+test('daily feed files', async () => {
+  const { readFeed } = await import('../pipeline/sources.mjs');
+  assert.equal(readFeed('does-not-exist').length, 0);
+});
