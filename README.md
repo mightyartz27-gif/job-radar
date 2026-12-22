@@ -20,7 +20,7 @@ This repository is public. The profile is stored only as `site/data/profile.lock
 | Search now | Actions tab, "Search and publish", Run workflow |
 | Add or remove a company | `boards` in `pipeline/config.json` |
 | Change the search times | `cron` in `.github/workflows/radar.yml` (UTC) |
-| Update the locked profile | Edit `private/profile.json`, then `PASSCODE="..." node tools/lock-profile.mjs` |
+| Update the locked profile | Run `tools/unlock-profile.mjs` with the passcode, edit `private/profile.json`, then `PASSCODE="..." node tools/lock-profile.mjs` |
 | Turn on Adzuna (optional, untested) | Get a free key at developer.adzuna.com, then add `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` as repository secrets |
 
 Run locally with Node 20 or newer: `npm test`, `npm run search`, then serve the `site` folder. There is nothing to install.
