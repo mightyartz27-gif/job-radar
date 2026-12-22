@@ -29,7 +29,7 @@ const TOPICS = {
 };
 // Benefits and legal text mention health, insurance and wellness for every employer, so they are left out.
 const PERKS = /(^|\n)[^\n]{0,60}\b(benefits|perks|what we offer|we offer|compensation and|equal opportunity|our offer|was wir bieten|nos avantages)\b[^\n]{0,60}(\n|$)/i;
-const topics = (j, game) => { const cut = j.description.slice(600).search(PERKS), body = cut < 0 ? j.description : j.description.slice(0, 600 + cut), f = fold(`${j.title} ${body}`), r = Object.entries(TOPICS).map(([k, re]) => [k, (f.match(re) || []).length]).filter(([k, n]) => n >= (k === 'gaming' ? 3 : 2)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]); return game ? ['gaming', ...r.filter(x => x !== 'gaming')] : r; };
+const topics = (j, game) => { const cut = j.description.slice(600).search(PERKS), body = cut < 0 ? j.description : j.description.slice(0, 600 + cut), f = fold(`${j.title} ${body}`), r = Object.entries(TOPICS).map(([k, re]) => [k, (f.match(re) || []).length]).map(([k, n]) => k === 'ai' ? [k, n + ((f.match(/\bai\b/g) || []).length >= 6 ? 3 : 0)] : [k, n]).filter(([k, n]) => n >= (k === 'gaming' ? 3 : 2)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]); return game ? ['gaming', ...r.filter(x => x !== 'gaming')] : r; };
 
 function normalise(raw, src) {
   if (!raw?.title || !raw.company || !/^https?:\/\//.test(raw.url || '')) return null;
