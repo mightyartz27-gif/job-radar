@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T19:33:36.028Z",
+ "updated": "2026-12-23T05:42:57.584Z",
  "sources": [
   {
    "id": "adzuna",
@@ -17,10 +17,10 @@
    "home": "https://www.arbeitnow.com",
    "kind": "board",
    "state": "ok",
-   "found": 35,
-   "kept": 33,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 10407
+   "found": 39,
+   "kept": 37,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 10137
   },
   {
    "id": "ashby",
@@ -30,9 +30,9 @@
    "state": "ok",
    "found": 264,
    "kept": 251,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 4018,
-   "note": "130 companies"
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 4671,
+   "note": "134 companies"
   },
   {
    "id": "dribbble",
@@ -42,8 +42,8 @@
    "state": "ok",
    "found": 36,
    "kept": 4,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 860
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 333
   },
   {
    "id": "greenhouse",
@@ -51,11 +51,11 @@
    "home": "https://www.greenhouse.com",
    "kind": "company",
    "state": "ok",
-   "found": 232,
-   "kept": 209,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 4171,
-   "note": "115 companies"
+   "found": 247,
+   "kept": 224,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 6543,
+   "note": "118 companies"
   },
   {
    "id": "himalayas",
@@ -63,10 +63,10 @@
    "home": "https://himalayas.app",
    "kind": "board",
    "state": "ok",
-   "found": 206,
-   "kept": 84,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 19527
+   "found": 211,
+   "kept": 89,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 24456
   },
   {
    "id": "jobgether",
@@ -76,8 +76,8 @@
    "state": "ok",
    "found": 6,
    "kept": 6,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 16381
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 16165
   },
   {
    "id": "jobicy",
@@ -85,10 +85,10 @@
    "home": "https://jobicy.com",
    "kind": "board",
    "state": "ok",
-   "found": 28,
-   "kept": 9,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 403
+   "found": 27,
+   "kept": 8,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 295
   },
   {
    "id": "keejob",
@@ -98,8 +98,8 @@
    "state": "ok",
    "found": 2,
    "kept": 2,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 2451
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 2236
   },
   {
    "id": "lever",
@@ -107,11 +107,11 @@
    "home": "https://www.lever.co",
    "kind": "company",
    "state": "ok",
-   "found": 31,
-   "kept": 23,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 10854,
-   "note": "41 companies"
+   "found": 32,
+   "kept": 24,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 7459,
+   "note": "42 companies"
   },
   {
    "id": "linkedin",
@@ -121,9 +121,9 @@
    "state": "ok",
    "found": 31,
    "kept": 25,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 2,
-   "note": "Read by the daily task on 2026-12-22"
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 3,
+   "note": "Read by the daily task on 2026-12-23"
   },
   {
    "id": "personio",
@@ -131,11 +131,11 @@
    "home": "https://www.personio.com",
    "kind": "company",
    "state": "ok",
-   "found": 13,
-   "kept": 8,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 3425,
-   "note": "13 companies"
+   "found": 15,
+   "kept": 10,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 2928,
+   "note": "15 companies"
   },
   {
    "id": "jobtech",
@@ -143,10 +143,10 @@
    "home": "https://arbetsformedlingen.se/platsbanken/",
    "kind": "board",
    "state": "ok",
-   "found": 29,
-   "kept": 27,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 6851
+   "found": 28,
+   "kept": 26,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 7862
   },
   {
    "id": "rwfa",
@@ -154,10 +154,10 @@
    "home": "https://www.realworkfromanywhere.com",
    "kind": "board",
    "state": "ok",
-   "found": 145,
+   "found": 146,
    "kept": 2,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 987
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 707
   },
   {
    "id": "recruitee",
@@ -165,11 +165,11 @@
    "home": "https://recruitee.com",
    "kind": "company",
    "state": "ok",
-   "found": 38,
-   "kept": 29,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 4603,
-   "note": "22 companies"
+   "found": 41,
+   "kept": 32,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 3112,
+   "note": "25 companies"
   },
   {
    "id": "remotegamejobs",
@@ -179,8 +179,8 @@
    "state": "ok",
    "found": 33,
    "kept": 3,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 939
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 818
   },
   {
    "id": "remoteok",
@@ -188,10 +188,10 @@
    "home": "https://remoteok.com",
    "kind": "board",
    "state": "ok",
-   "found": 161,
-   "kept": 4,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 6041
+   "found": 165,
+   "kept": 5,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 5799
   },
   {
    "id": "remote1st",
@@ -201,8 +201,8 @@
    "state": "ok",
    "found": 100,
    "kept": 0,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 1034
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 577
   },
   {
    "id": "remotive",
@@ -212,8 +212,8 @@
    "state": "ok",
    "found": 13,
    "kept": 0,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 123
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 62
   },
   {
    "id": "smartrecruiters",
@@ -221,11 +221,11 @@
    "home": "https://www.smartrecruiters.com",
    "kind": "company",
    "state": "ok",
-   "found": 86,
+   "found": 89,
    "kept": 72,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 11913,
-   "note": "40 companies"
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 13947,
+   "note": "41 companies"
   },
   {
    "id": "tanitjobs",
@@ -235,9 +235,9 @@
    "state": "ok",
    "found": 6,
    "kept": 5,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 2,
-   "note": "Read by the daily task on 2026-12-22"
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 3,
+   "note": "Read by the daily task on 2026-12-23"
   },
   {
    "id": "teamtailor",
@@ -247,8 +247,8 @@
    "state": "ok",
    "found": 44,
    "kept": 43,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 6922,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 7041,
    "note": "49 companies"
   },
   {
@@ -257,10 +257,10 @@
    "home": "https://jobs.uxjobs.io",
    "kind": "board",
    "state": "ok",
-   "found": 747,
-   "kept": 566,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 16157
+   "found": 734,
+   "kept": 552,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 14923
   },
   {
    "id": "wwr",
@@ -268,10 +268,10 @@
    "home": "https://weworkremotely.com",
    "kind": "board",
    "state": "ok",
-   "found": 34,
+   "found": 35,
    "kept": 13,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 197
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 78
   },
   {
    "id": "workwithindies",
@@ -281,8 +281,8 @@
    "state": "ok",
    "found": 100,
    "kept": 7,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 927
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 447
   },
   {
    "id": "workable",
@@ -290,11 +290,11 @@
    "home": "https://www.workable.com",
    "kind": "company",
    "state": "ok",
-   "found": 122,
-   "kept": 121,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 62109,
-   "note": "35 of 36 companies answered. Missing: Playhera (HTTP 404)"
+   "found": 121,
+   "kept": 120,
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 65973,
+   "note": "36 of 37 companies answered. Missing: Playhera (HTTP 404)"
   },
   {
    "id": "workingnomads",
@@ -304,8 +304,8 @@
    "state": "ok",
    "found": 39,
    "kept": 0,
-   "lastOk": "2026-12-22T19:33:36.028Z",
-   "ms": 474
+   "lastOk": "2026-12-23T05:42:57.584Z",
+   "ms": 717
   }
  ],
  "registers": {
@@ -379,6 +379,12 @@
    "total": 1066,
    "fresh": 24,
    "open": 140
+  },
+  {
+   "at": "2026-12-23T05:42:57.584Z",
+   "total": 1075,
+   "fresh": 47,
+   "open": 142
   }
  ]
 }
