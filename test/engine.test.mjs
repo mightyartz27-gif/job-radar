@@ -129,4 +129,5 @@ test('new boards: AFJV, UI Peeps and EnglishJobs are read correctly', async () =
   assert.deepEqual([e.title, e.company, e.location, e.posted.slice(0, 10), e.url], ['Senior Product Designer (m/f/d)', 'Zenjob SE', 'Berlin', '2026-11-15', 'https://englishjobs.de/jobs/Senior%20Product%20Designer%20Zenjob%20SE']);
   assert.deepEqual([f.workplace, f.posted.slice(0, 10)], ['remote', '2026-01-03']);
   assert.equal(classifyRole('Lecturer - Creative Industries (Game Design | User Experience)'), null);
+  assert.equal(classifyRole('Mobile Game Designer', 'mobile game').category, 'game-design');
 });

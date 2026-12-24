@@ -10,10 +10,10 @@ const RULES = [
   ['interaction', .95, /\binteraction design(er)?\b/],
   ['systems', .9, /\bdesign systems?\b.*\b(designer|lead|manager)\b|\bdesigner\b.*\bdesign systems?\b/],
   ['research', .45, /\b(ux|user|design|games user)\s*(experience\s*)?research(er)?\b/],
+  ['game-design', .3, /\bgame design(er)?\b/],
   ['web', .75, /\b(web|website|webflow|framer)\s*design(er|erin)?\b|\bwebdesigner(in)?\b/],
   ['visual', .7, /\b(visual|digital|mobile|app)\b.{0,12}\bdesign(er|erin)?\b|\bdigital experience designer\b/],
   ['technologist', .5, /\bcreative technologist\b/],
-  ['game-design', .3, /\bgame design(er)?\b/],
   ['service', .5, /\bservice design(er)?\b/]
 ];
 const DIGITAL = /\b(figma|sketch|ux|ui|user experience|user interface|wireframe|prototyp|app|mobile|web|software|saas|platform|digital)\b/;
