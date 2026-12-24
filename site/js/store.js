@@ -18,6 +18,8 @@ export const state = Object.assign(fresh(), safe(() => JSON.parse(localStorage.g
 export const save = () => safe(() => { localStorage.setItem(K.state, JSON.stringify(state)); return true; }, false);
 export function restore(o) { for (const k of Object.keys(state)) delete state[k]; Object.assign(state, fresh(), o); save(); }
 export const blank = fresh;
+/** Another tab saved something: take it over, so that this tab never writes old statuses back. */
+export const onOtherTab = fn => addEventListener('storage', ev => { if (ev.key !== K.state || !ev.newValue) return; const o = safe(() => JSON.parse(ev.newValue)); if (!o) return; for (const k of Object.keys(state)) delete state[k]; Object.assign(state, fresh(), o); fn(); });
 
 const db = () => new Promise((ok, no) => { const r = indexedDB.open('jr-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('cv', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const tx = async (mode, fn) => { const d = await db(); return new Promise((ok, no) => { const r = fn(d.transaction('cv', mode).objectStore('cv')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); };

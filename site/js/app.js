@@ -1,4 +1,4 @@
-import { unlock, loadProfile, saveProfile, lock, state, save, restore, cvs, blank } from './store.js';
+import { unlock, loadProfile, saveProfile, lock, state, save, restore, cvs, blank, onOtherTab } from './store.js';
 import { score, SKILL_NAMES, TOPIC_NAMES, ROLES, LEVELS, GEO, OPEN, CONFIRMED, REGIONS, LANGS, LEVEL_FILTER, levelOk } from './match.js';
 import { analyse } from '../lib/analyse.js';
 import { letter, message, answers, whyFits, words, cvHtml, applyMessage, salaryAnswer } from './write.js';
@@ -326,5 +326,6 @@ document.addEventListener('change', async ev => {
   if (ev.target.id === 'impfile') { try { const o = JSON.parse(await file.text()); if (o.kind !== 'job-radar') throw 0; if (!confirm(`Replace what is in this browser with the backup from ${day(o.at)}?`)) return; restore({ ...blank(), ...o.state }); P = o.profile; saveProfile(P); rescore(); toast('Backup imported'); render(); } catch { toast('That file is not a Job Radar backup'); } }
 });
 addEventListener('hashchange', render);
+onOtherTab(() => { if (!document.activeElement?.matches('input, textarea, select')) render(); });
 async function start() { state.prevSeen = state.seenAt; await load(); state.seenAt = S?.updated || new Date().toISOString(); commit(); render(); }
 if (P) start(); else gate();
