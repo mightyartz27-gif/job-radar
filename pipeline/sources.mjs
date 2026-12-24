@@ -99,11 +99,12 @@ export function workdayAd(url = '') {
 export const adIsGone = (status, body = '') => status === 404 || (status === 403 && /"errorCode"\s*:\s*"S22"/.test(body));
 /** Boards keep Workday ads for weeks after the employer closed them: leave those out. */
 export async function dropClosed(jobs) {
-  const gone = new Set();
+  const gone = new Set(), answers = {}; const count = k => { answers[k] = (answers[k] || 0) + 1; };
   await pool(jobs.filter(j => workdayAd(j.applyUrl || '') || workdayAd(j.url)), 3, async j => {
-    try { const r = await fetch(workdayAd(j.applyUrl || '') || workdayAd(j.url), { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); if (adIsGone(r.status, r.ok ? '' : await r.text())) gone.add(j); } catch { /* not sure, so the job stays */ }
+    try { const r = await fetch(workdayAd(j.applyUrl || '') || workdayAd(j.url), { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); const body = r.ok ? '' : await r.text(); count(r.ok ? 'open' : `${r.status} ${body.match(/"errorCode"\s*:\s*"(\w+)"/)?.[1] || body.slice(0, 60).replace(/\s+/g, ' ')}`); if (adIsGone(r.status, body)) gone.add(j); } catch (e) { count(e.name); /* not sure, so the job stays */ }
     await sleep(300);
   });
+  console.log('Workday ads checked:', answers);
   return { open: jobs.filter(j => !gone.has(j)), gone: [...gone] };
 }
 
