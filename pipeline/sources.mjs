@@ -173,6 +173,19 @@ export const SOURCES = [
     const list = uiPeepsCards(await get('https://uipeeps.com/jobs', { json: false })); if (!list.length) throw new Error('the page has a new format');
     return Object.assign(list, { note: 'The newest roles shown on its first page' });
   } },
+  { id: 'thehive', name: 'The Hive (games)', home: 'https://thehive.games/jobs', kind: 'board', games: true, async run() {
+    const seen = new Map();
+    for (const r of ['ux-designer', 'ui-designer']) { for (const m of (await get(`https://thehive.games/role/${r}`, { json: false })).matchAll(/<h2><a href="(\/job\/[^"]+)">([\s\S]*?)<\/a><\/h2>/g)) seen.set(m[1], title(m[2])); await sleep(1100); }
+    if (!seen.size) throw new Error('the page has a new format');
+    const out = [];
+    for (const [path, name] of seen) {
+      if (!wanted(name, '')) continue;
+      let d; try { d = jobPosting(await get(`https://thehive.games${path}`, { json: false })); } catch { /* one closed ad does not stop the rest */ } await sleep(1100); if (!d) continue;
+      const a = [].concat(d.jobLocation || [])[0]?.address || {}, remote = d.jobLocationType === 'TELECOMMUTE';
+      out.push({ title: name, company: title(d.hiringOrganization?.name), url: `https://thehive.games${path}`, workplace: remote ? 'remote' : null, location: [a.addressLocality, a.addressCountry?.name || a.addressCountry].filter(Boolean).join(', '), posted: iso(d.datePosted), description: plain(d.description || '') });
+    }
+    return out;
+  } },
   { id: 'afjv', name: 'AFJV (games, France)', home: 'https://emploi.afjv.com', kind: 'board', games: true, async run() {
     const list = items(await get('https://emploi.afjv.com/rss.xml', { json: false })).map(afjvItem).filter(j => j && wanted(j.title, j.description) && classifyRole(j.title, j.description).category !== 'game-design'); // it lists many pure game design jobs
     for (const j of list) { const text = await fullText(j.url); if (text) j.description = text; await sleep(1100); }
