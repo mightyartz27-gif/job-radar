@@ -97,15 +97,25 @@ export function workdayAd(url = '') {
 }
 /** Only Workday's own "this ad is gone" answer counts. A block or a network problem never hides a job. */
 export const adIsGone = (status, body = '') => status === 404 || (status === 403 && /"errorCode"\s*:\s*"S22"/.test(body));
-/** Boards keep Workday ads for weeks after the employer closed them: leave those out. */
-export async function dropClosed(jobs) {
-  const gone = new Set(), answers = {}; const count = k => { answers[k] = (answers[k] || 0) + 1; };
-  await pool(jobs.filter(j => workdayAd(j.applyUrl || '') || workdayAd(j.url)), 3, async j => {
-    try { const r = await fetch(workdayAd(j.applyUrl || '') || workdayAd(j.url), { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); const body = r.ok ? '' : await r.text(); count(r.ok ? 'open' : `${r.status} ${body.match(/"errorCode"\s*:\s*"(\w+)"/)?.[1] || body.slice(0, 60).replace(/\s+/g, ' ')}`); if (adIsGone(r.status, body)) gone.add(j); } catch (e) { count(e.name); /* not sure, so the job stays */ }
-    await sleep(300);
-  });
+/** Boards keep Workday ads for weeks after the employer closed them: leave those out. Slow on purpose, Workday allows few requests.
+ *  known = { address: day found closed }, kept between searches. Only jobs open to Aziz are checked, oldest first. */
+export async function dropClosed(jobs, known = {}, { wait = 4000, now = new Date() } = {}) {
+  const link = j => workdayAd(j.applyUrl || '') || workdayAd(j.url), day = now.toISOString().slice(0, 10), answers = {};
+  const count = k => { answers[k] = (answers[k] || 0) + 1; };
+  const all = new Set(jobs.map(link).filter(Boolean)); for (const u of Object.keys(known)) if (!all.has(u)) delete known[u];
+  const list = jobs.filter(j => link(j) && !known[link(j)] && !['regional', 'restricted'].includes(j.geo?.cls)).sort((a, b) => String(a.posted || '').localeCompare(String(b.posted || '')));
+  let busy = 0;
+  for (const j of list) {
+    if (busy >= 3) { count('not checked'); continue; }
+    try {
+      const r = await fetch(link(j), { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(20000) }), body = r.ok ? '' : await r.text();
+      if (r.status === 429) { busy++; count('too many requests'); await sleep(wait * 8); continue; }
+      count(r.ok ? 'open' : adIsGone(r.status, body) ? 'closed' : `answer ${r.status}`); if (adIsGone(r.status, body)) known[link(j)] = day;
+    } catch { count('no answer'); /* not sure, so the job stays */ }
+    await sleep(wait);
+  }
   console.log('Workday ads checked:', answers);
-  return { open: jobs.filter(j => !gone.has(j)), gone: [...gone] };
+  return { open: jobs.filter(j => !known[link(j)]), gone: jobs.filter(j => known[link(j)]) };
 }
 
 /* Every source returns plain job objects. A thrown error only affects that source. */

@@ -64,7 +64,7 @@ if (!status.some(s => s.state === 'ok')) { console.error('No source answered; ke
 
 const seen = new Map(prev.jobs.map(j => [j.id, j.firstSeen])), first = !prev.jobs.length;
 const used = new Set();
-const { open: stillOpen, gone } = await dropClosed(dedupe(all));
+const { open: stillOpen, gone } = await dropClosed(dedupe(all), cfg.cache.closed ||= {});
 if (gone.length) console.log(`Left out, closed by the employer: ${gone.map(j => `${j.title} (${j.company})`).join('; ')}`);
 const jobs = stillOpen.map(j => { while (used.has(j.id)) j.id += 'x'; used.add(j.id); return { ...j, firstSeen: seen.get(j.id) || (first && j.posted ? j.posted : now.toISOString()) }; }).sort((a, b) => a.id < b.id ? -1 : 1);
 const fresh = first ? 0 : jobs.filter(j => !seen.has(j.id)).length;
