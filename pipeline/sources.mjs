@@ -90,6 +90,23 @@ export function englishJobs(md, host, country, now = new Date()) {
   });
 }
 
+/** Workday page of an ad -> the address of its data, or null when the link is not a Workday ad. */
+export function workdayAd(url = '') {
+  const m = url.match(/^https:\/\/([^./]+)\.([^/]+\.myworkdayjobs\.com|myworkdayjobs\.com)\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)(\/job\/[^?#]+)/);
+  return m && `https://${m[1]}.${m[2]}/wday/cxs/${m[1]}/${m[3]}${m[4].replace(/\/apply(\/.*)?$/, '')}`;
+}
+/** Only Workday's own "this ad is gone" answer counts. A block or a network problem never hides a job. */
+export const adIsGone = (status, body = '') => status === 404 || (status === 403 && /"errorCode"\s*:\s*"S22"/.test(body));
+/** Boards keep Workday ads for weeks after the employer closed them: leave those out. */
+export async function dropClosed(jobs) {
+  const gone = new Set();
+  await pool(jobs.filter(j => workdayAd(j.applyUrl || '') || workdayAd(j.url)), 3, async j => {
+    try { const r = await fetch(workdayAd(j.applyUrl || '') || workdayAd(j.url), { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); if (adIsGone(r.status, r.ok ? '' : await r.text())) gone.add(j); } catch { /* not sure, so the job stays */ }
+    await sleep(300);
+  });
+  return { open: jobs.filter(j => !gone.has(j)), gone: [...gone] };
+}
+
 /* Every source returns plain job objects. A thrown error only affects that source. */
 export const SOURCES = [
   { id: 'himalayas', name: 'Himalayas', home: 'https://himalayas.app', kind: 'board', async run(cfg) {

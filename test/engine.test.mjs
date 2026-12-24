@@ -131,3 +131,16 @@ test('new boards: AFJV, UI Peeps and EnglishJobs are read correctly', async () =
   assert.equal(classifyRole('Lecturer - Creative Industries (Game Design | User Experience)'), null);
   assert.equal(classifyRole('Mobile Game Designer', 'mobile game').category, 'game-design');
 });
+
+test('closed Workday ads are recognised, doubtful ones are kept', async () => {
+  const { workdayAd, adIsGone } = await import('../pipeline/sources.mjs');
+  const api = 'https://sega.wd3.myworkdayjobs.com/wday/cxs/sega/SEGA_Careers/job/London/UI-UX-Designer_JR1';
+  assert.equal(workdayAd('https://sega.wd3.myworkdayjobs.com/SEGA_Careers/job/London/UI-UX-Designer_JR1/apply'), api);
+  assert.equal(workdayAd('https://sega.wd3.myworkdayjobs.com/en-US/SEGA_Careers/job/London/UI-UX-Designer_JR1?source=x'), api);
+  assert.equal(workdayAd('https://jobs.ashbyhq.com/supercell/1'), null);
+  assert.equal(adIsGone(403, '{"errorCode":"S22","httpStatus":403}'), true);
+  assert.equal(adIsGone(404), true);
+  assert.equal(adIsGone(403, '<html>blocked</html>'), false);
+  assert.equal(adIsGone(500), false);
+  assert.equal(adIsGone(200), false);
+});
