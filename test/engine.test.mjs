@@ -117,3 +117,16 @@ test('daily feed files', async () => {
   const { readFeed } = await import('../pipeline/sources.mjs');
   assert.equal(readFeed('does-not-exist').length, 0);
 });
+
+test('new boards: AFJV, UI Peeps and EnglishJobs are read correctly', async () => {
+  const { afjvItem, uiPeepsCards, englishJobs } = await import('../pipeline/sources.mjs');
+  const a = afjvItem('<title>UI Designer (H/F)</title><link>https://x.fr/1</link><description>Studio X recrute un(e) UI Designer. Poste basé à Rennes (35)</description><pubDate>Mon, 14 Dec 2026 10:27:59 GMT</pubDate><category>CDI</category><category>France</category>');
+  assert.deepEqual([a.title, a.company, a.location, a.type], ['UI Designer', 'Studio X', 'Rennes, France', 'CDI']);
+  assert.equal(afjvItem('<title>Stage UI</title><description>Studio X recrute un(e) UI.</description><category>Stage</category>'), false);
+  const [u] = uiPeepsCards('<span style="white-space:nowrap">Vertigo / Vertigo Games</span><span style="x"><time datetime="2026-12-12" style="y">Today</time></span><h3 style="z"><a href="https://a.b/c" target="_blank">UI Artist</a></h3><div><span>Istanbul, Türkiye</span></div><span>On-site</span><p>Create offers, stores and events from wireframe to final polish.</p><button>x</button>');
+  assert.deepEqual([u.title, u.company, u.location, u.workplace, u.url], ['UI Artist', 'Vertigo Games', 'Istanbul, Türkiye', 'onsite', 'https://a.b/c']);
+  const [e, f] = englishJobs('[### Senior *Product* *Designer* (m/f/d)](/clickout/ab12?sig=1)\n\n* Zenjob SE\n* Berlin\n* November 15\n\nThe *role*\n\nreport problem\n\n[### UI *Designer*](/clickout/cd34?sig=2)\n\n* X\n* Paris\n* January 3\n* remote work\n\nText\n\nreport problem\n', 'englishjobs.de', 'Germany', new Date('2026-12-24T12:00:00Z'));
+  assert.deepEqual([e.title, e.company, e.location, e.posted.slice(0, 10), e.url], ['Senior Product Designer (m/f/d)', 'Zenjob SE', 'Berlin', '2026-11-15', 'https://englishjobs.de/jobs/Senior%20Product%20Designer%20Zenjob%20SE']);
+  assert.deepEqual([f.workplace, f.posted.slice(0, 10)], ['remote', '2026-01-03']);
+  assert.equal(classifyRole('Lecturer - Creative Industries (Game Design | User Experience)'), null);
+});

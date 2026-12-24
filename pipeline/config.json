@@ -135,7 +135,8 @@
    "insider",
    "gram",
    "peak",
-   "helsing"
+   "helsing",
+   "dashlane"
   ],
   "lever": [
    "dreamgames",
@@ -247,7 +248,10 @@
   "workable": [
    "gameloft",
    "playhera",
-   "foodics"
+   "foodics",
+   "tamatem",
+   "maysalward",
+   "playmirai"
   ],
   "personio": [
    "personio.jobs.personio.com"
@@ -375,7 +379,11 @@
   "ioi": "IO Interactive",
   "personio.jobs.personio.com": "Personio",
   "bunq": "bunq",
-  "foodics": "Foodics"
+  "foodics": "Foodics",
+  "dashlane": "Dashlane",
+  "tamatem": "Tamatem Games",
+  "maysalward": "Maysalward",
+  "playmirai": "Mirai (Scopely, Riyadh)"
  },
  "gameCompanies": [
   "riot games",
@@ -465,7 +473,11 @@
   "tamatem",
   "jawaker",
   "metacore",
-  "rovio"
+  "rovio",
+  "maysalward",
+  "mirai",
+  "steer studios",
+  "savvy games"
  ],
  "jobgetherQueries": [
   "product designer",

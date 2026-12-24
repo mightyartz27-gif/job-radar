@@ -57,6 +57,39 @@ export function jobgetherPlace(l = '') {
   const regions = parts.filter(p => !/^emea$/i.test(p)); return (regions.length ? regions : parts).join(', ');
 }
 
+/** The first JobPosting block on a page, or null. */
+function jobPosting(page) {
+  for (const [, t] of page.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)) { try { const d = JSON.parse(t.replace(/[\u0000-\u001f]+/g, ' ')); if (d['@type'] === 'JobPosting') return d; } catch { /* not readable, the feed's own text is used */ } }
+  return null;
+}
+/** Full text of an ad page, when the site gives it as job data. */
+async function fullText(url) { try { return plain(jobPosting(await get(url, { json: false }))?.description || ''); } catch { return ''; } }
+const noGender = t => title(t).replace(/\s*\((?:[a-z*]+\s*[\/|]\s*)+[a-z*]+\)/ig, '').trim();
+/** AFJV feed: "Studio recrute un(e) Titre. Poste basé à Rennes (35)" */
+export function afjvItem(i) {
+  const t = title(xml(i, 'title')), text = title(xml(i, 'description')), cats = [...i.matchAll(/<category>(.*?)<\/category>/g)].map(m => decode(m[1])), m = text.match(/^(.*?) recrute\b[\s\S]*?(?:Postes? bas[ée]e?s? (?:à|en|au|aux) (.*?)\.?)?$/);
+  const country = cats.find(c => c !== 'France' && parsePlace(c).countries.length) || 'France', city = (m?.[2] || '').replace(/\s*\(\d+\w?\)/, '');
+  return m && !cats.includes('Stage') && !cats.includes('Alternance') && { title: t.replace(/\s*\(?\bH\/F(?:\/N?[BX])?\b\)?/i, '').trim(), company: m[1], url: xml(i, 'link'), workplace: /t[ée]l[ée]travail|remote/i.test(`${t} ${text}`) ? 'remote' : null, location: [city, country].filter(Boolean).join(', '), type: cats.find(c => /^(CDI|CDD|Freelance)$/.test(c)), posted: iso(xml(i, 'pubDate')), description: text };
+}
+/** UI Peeps shows each role as a card: studio, date, title with the studio's own link, place, short text. */
+export function uiPeepsCards(page) {
+  return page.split(/<time datetime="/).slice(1).map((c, n, all) => {
+    const before = (n ? all[n - 1] : page.split(/<time datetime="/)[0]).match(/white-space:nowrap">([^<]+)<\/span><span[^>]*>$/), h = c.match(/<h3[^>]*><a href="([^"]+)"[^>]*>([\s\S]*?)<\/a><\/h3>/); if (!before || !h) return null;
+    const rest = c.slice(c.indexOf('</h3>') + 5).split(/<button|Apply</)[0], bits = [...rest.matchAll(/>([^<>]+)</g)].map(m => title(m[1])).filter(Boolean), place = bits[0] || '', tags = bits.slice(1);
+    const mode = tags.find(b => /^(remote|hybrid|on-site|remote \/ hybrid)$/i.test(b)) || '';
+    return { title: title(h[2]), company: title(before[1]).split(' / ').at(-1), url: decode(h[1]), location: /remote worldwide|^worldwide/i.test(place) ? 'Worldwide' : place, workplace: /^remote/i.test(mode) ? 'remote' : /hybrid/i.test(mode) ? 'hybrid' : /on-site/i.test(mode) ? 'onsite' : null, posted: iso(c.slice(0, 10)), description: tags.filter(b => b.length > 30).join('\n') };
+  }).filter(Boolean);
+}
+/** EnglishJobs in its text format, made for programs. Dates have no year: the most recent one is meant. */
+export function englishJobs(md, host, country, now = new Date()) {
+  return [...md.matchAll(/^\[### ([^\n]+?)\]\((\/clickout\/(\w+)[^)\s]*)\)\s*\n+((?:\* .*\n)+)([\s\S]*?)(?=^report problem|(?![\s\S]))/gm)].map(([, t, link, id, list, text]) => {
+    const [company, city, date = ''] = list.trim().split('\n').map(l => l.slice(2).trim()), name = title(t.replace(/\*/g, '')), clean = title(text.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\*/g, ''));
+    let d = new Date(`${date} ${now.getUTCFullYear()} UTC`); if (d - now > 2 * 864e5) d = new Date(`${date} ${now.getUTCFullYear() - 1} UTC`);
+    // The signed link changes every day, so the ad's address is a search that finds it again.
+    return { id, title: name, company, url: `https://${host}/jobs/${encodeURIComponent(`${noGender(name)} ${company}`.replace(/[\/?#%]/g, ' '))}`, applyUrl: `https://${host}${link}`, workplace: /^\* remote work/m.test(list) ? 'remote' : null, location: parsePlace(city).countries.length ? city : `${city}, ${country}`, posted: isNaN(d) ? null : d.toISOString(), description: clean };
+  });
+}
+
 /* Every source returns plain job objects. A thrown error only affects that source. */
 export const SOURCES = [
   { id: 'himalayas', name: 'Himalayas', home: 'https://himalayas.app', kind: 'board', async run(cfg) {
@@ -135,6 +168,33 @@ export const SOURCES = [
   { id: 'workwithindies', name: 'Work With Indies', home: 'https://www.workwithindies.com', kind: 'board', games: true, async run() {
     const x = await get('https://workwithindies.com/careers/rss.xml', { json: false });
     return items(x).map(i => { const m = xml(i, 'title').match(/^(.*?) is hiring (?:an? )?(.*?) to work from (.*)$/); return m && { title: title(m[2]), company: m[1], url: xml(i, 'link'), workplace: /anywhere|remote/i.test(m[3]) ? 'remote' : null, location: /^anywhere$/i.test(m[3]) ? 'Worldwide' : m[3], posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')) }; }).filter(Boolean);
+  } },
+  { id: 'uipeeps', name: 'UI Peeps (game UI)', home: 'https://uipeeps.com/jobs', kind: 'board', games: true, async run() {
+    const list = uiPeepsCards(await get('https://uipeeps.com/jobs', { json: false })); if (!list.length) throw new Error('the page has a new format');
+    return Object.assign(list, { note: 'The newest roles shown on its first page' });
+  } },
+  { id: 'afjv', name: 'AFJV (games, France)', home: 'https://emploi.afjv.com', kind: 'board', games: true, async run() {
+    const list = items(await get('https://emploi.afjv.com/rss.xml', { json: false })).map(afjvItem).filter(j => j && wanted(j.title, j.description) && classifyRole(j.title, j.description).category !== 'game-design'); // it lists many pure game design jobs
+    for (const j of list) { const text = await fullText(j.url); if (text) j.description = text; await sleep(1100); }
+    return list;
+  } },
+  { id: 'berlinstartup', name: 'Berlin Startup Jobs', home: 'https://berlinstartupjobs.com/design-ux/', kind: 'board', async run() {
+    const list = items(await get('https://berlinstartupjobs.com/design-ux/feed/', { json: false })).map(i => { const [t, company] = title(xml(i, 'title')).split(' // '); return company && { title: t, company, url: xml(i, 'link'), workplace: null, location: 'Berlin, Germany', posted: iso(xml(i, 'pubDate')), description: plain(xml(i, 'description')) }; }).filter(Boolean);
+    for (const j of list) { const text = await fullText(j.url); if (text) j.description = text; await sleep(1100); }
+    return list;
+  } },
+  { id: 'germantech', name: 'GermanTechJobs', home: 'https://germantechjobs.de', kind: 'board', async run() {
+    return items(await get('https://germantechjobs.de/rss', { json: false })).map(i => { const m = title(xml(i, 'title')).match(/^(.*) @ (.*?)(?: \[(.*)\])?$/); if (!m) return null; const description = plain(xml(i, 'description')); return wanted(m[1], description) && { title: m[1], company: m[2], url: xml(i, 'link').split('?')[0], workplace: place(null, m[1]), location: 'Germany', payText: m[3], posted: iso(xml(i, 'pubDate')), description }; }).filter(Boolean);
+  } },
+  { id: 'englishjobs', name: 'EnglishJobs (Germany, France)', home: 'https://englishjobs.de', kind: 'board', async run() {
+    const seen = new Map(); let pages = 0;
+    for (const [host, country] of [['englishjobs.de', 'Germany'], ['englishjobs.fr', 'France']]) for (const q of ['ux designer', 'product designer', 'ui designer', 'game ui']) {
+      const md = await get(`https://${host}/jobs/${encodeURIComponent(q)}?format=markdown`, { json: false }); pages++;
+      for (const { id, ...j } of englishJobs(md, host, country)) if (wanted(j.title, j.description)) seen.set(id, j);
+      await sleep(1500);
+    }
+    if (!pages) throw new Error('no page answered');
+    return [...seen.values()];
   } },
   // Keejob publishes a full list of open ads (one line each) plus a text version of every ad, made for automatic reading.
   // TanitJobs has the same but refuses GitHub's servers, and LinkedIn only sends jobs by email. Claude's daily task
