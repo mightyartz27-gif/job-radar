@@ -20,6 +20,7 @@ const GAME = new RegExp(`(^|[^a-z0-9])(${cfg.gameCompanies.map(g => g.replace(/[
 const isGame = c => GAME.test(fold(c));
 function normalise(raw, src) {
   if (!raw?.title || !raw.company || !/^https?:\/\//.test(raw.url || '')) return null;
+  if (/referrals$/i.test(raw.company.trim())) return null; // boards kept for people an employee referred
   const age = raw.posted ? (now - new Date(raw.posted)) / 864e5 : null; if (age > (raw.direct ? cfg.maxAgeDaysCompanyBoard : cfg.maxAgeDays)) return null;
   const k = legalKey(raw.company), description = raw.description || '';
   const j = analyse(raw, { home: cfg.homeCountry, game: !!src.games || isGame(raw.company), licensed: { GB: registers.GB.get(k), NL: registers.NL.get(k) }, companySponsors: sponsorsByKey[companyKey(raw.company)] });
