@@ -1,17 +1,5 @@
 {
  "apply": {
-  "https://jobs.uxjobs.io/jobs/junior-ux-researcher-concord-usa-7oof9p/": {
-   "apply": "https://concordusa.applytojob.com/apply/HUCYocKgEb/Junior-UX-Researcher",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": {
-     "says": "Requirements: Must be authorized to work in the US without sponsorship."
-    },
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/graphic-product-designer-vivsoft-technologies-g512m8/": {
    "apply": "https://vivsofttechnologiesfa.applytojob.com/apply/suFlcMVxx5/Graphic-Product-Designer",
    "note": {
@@ -1024,26 +1012,6 @@
   },
   "https://jobs.uxjobs.io/jobs/ux-ui-design-specialist-sistrix-ak35uf/": {
    "apply": "https://sistrix-gmbh.jobs.personio.com/job/1868556",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/senior-product-designer-saas-techpilot-fzl0xg/": {
-   "apply": "https://techpilot.jobs.personio.com/job/2900815",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/experience-designer-turbine-kreuzberg-eltet1/": {
-   "apply": "https://turbine-kreuzberg.jobs.personio.com/job/2876987",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -2192,16 +2160,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/digital-experience-designer-agrifirm-77gzo6/": {
-   "apply": "https://careers.agrifirm.com/job/Apeldoorn-Digital-Experience-Designer/1446678200/",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/senior-product-designer-channels-ebury-bi9pgp/": {
    "apply": "https://job-boards.eu.greenhouse.io/ebury/jobs/5085933101",
    "note": {
@@ -2774,16 +2732,6 @@
   },
   "https://jobs.uxjobs.io/jobs/infotainment-ux-designer-berge-group-3tcn98/": {
    "apply": "https://career.berge.io/jobs/8835464-infotainment-ux-designer",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/ux-designer-deploja-psfyc2/": {
-   "apply": "https://career.deploja.se/jobs/8835391-ux-designer",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -3953,16 +3901,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/lead-design-researcher-tpximpact-lrl7jo/": {
-   "apply": "https://careers.tpximpact.com/vacancies/605/lead-design-researcher.html",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/senior-product-designer-ignition-48ajcp/": {
    "apply": "https://ignitionadvice.bamboohr.com/careers/67",
    "note": {
@@ -4133,16 +4071,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/ux-lead-bright-machines-sn1iwt/": {
-   "apply": "https://jobs.lever.co/brightmachines/ec401469-93a4-4202-bf93-848136521d29",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/ai-conversational-designer-netflix-ycztm8/": {
    "apply": "https://explore.jobs.netflix.net/careers/job/790319953522",
    "note": {
@@ -4233,16 +4161,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/director-of-design-gc-ai-alsnrq/": {
-   "apply": "https://jobs.ashbyhq.com/gc-ai/2bfe04d0-8a9a-4944-8e19-884073b4588c",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/ui-ux-designer-arrise-hhwk82/": {
    "apply": "https://jobs.jobvite.com/pragmaticplay/job/ovwZyfwi",
    "note": {
@@ -4265,16 +4183,6 @@
   },
   "https://jobs.uxjobs.io/jobs/product-designer-amusnet-6gp8tk/": {
    "apply": "https://jobs.amusnet.com/Interactive/job/Sofia-Product-Designer-1766/1359865755/",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/senior-principal-ux-designer-talent-pipeline-smoking-gun-interactive-lowsp2/": {
-   "apply": "https://jobs.workable.com/view/hXKSX8Afwu69y1iZRdCyDq/remote-senior%2Fprincipal-ux-designer---talent-pipeline-in-quebec-at-smoking-gun-interactive",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -5682,16 +5590,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/ux-ui-designer-support-services-global-support-centre-cotton-on-f5pmaf/": {
-   "apply": "https://ekxm.fa.ap1.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/59923",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/digital-design-director-koto-dmyapu/": {
    "apply": "https://careers.koto.studio/jobs/8701349-digital-design-director",
    "note": {
@@ -6232,28 +6130,8 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/vp-solution-lead-domain-ba-ux-smbc-d54pq6/": {
-   "apply": "https://careerasia.smbc.co.jp/SMBC/job/VP%2C-Solution-Lead-%28Domain-BA-UX%29/1441751333/",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/svp-client-experience-cx-journey-design-lead-private-banking-consumer-banking-gr-ltyly0/": {
    "apply": "https://dbs.wd3.myworkdayjobs.com/DBS_Careers/job/Singapore---Central/SVP--Client-Experience--CX--Journey-Design-Lead--Private-Banking--Consumer-Banking-Group_WD90828",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/lead-ui-ux-product-designer-zurich-insurance-company-xoa9bp/": {
-   "apply": "https://www.careers.zurich.com/job/Singapore-Lead-UIUX-Product-Designer/1378427257/",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -6594,16 +6472,6 @@
   },
   "https://jobs.uxjobs.io/jobs/product-design-lead-remote-wambi-z3wlge/": {
    "apply": "https://wambi.bamboohr.com/careers/87",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/product-designer-phylo-kb7dmr/": {
-   "apply": "https://jobs.ashbyhq.com/phylo/97823a73-6f0c-440e-8851-5cf785db348c",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -7402,6 +7270,136 @@
     "mustLive": null,
     "contractor": false
    }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-ui-ux-designer-peter-park-kgi1mv/": {
+   "apply": "https://peter-park.jobs.personio.com/job/2947070",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/product-design-lead-vandebron-tphbiw/": {
+   "apply": "https://vandebron.recruitee.com/o/product-design-lead",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/brand-designer-pomelo-co-frvrvd/": {
+   "apply": "https://pomelo-co.jobs.personio.com/job/2946217",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ux-ui-designer-associacao-porto-digital-j63gn4/": {
+   "apply": "https://join.com/companies/associacaoportodigital/17060650-ux-ui-designer",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/brand-designer-baseten-8oevpc/": {
+   "apply": "https://jobs.ashbyhq.com/baseten/49ca4009-751f-456d-8506-16190e4b5ff7",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/brand-designer-wix-kni7b6/": {
+   "apply": "https://jobs.smartrecruiters.com/Wix2/744000168874699",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ui-ux-designer-abhibus-snfvfu/": {
+   "apply": "https://jobs.smartrecruiters.com/AbhiBus/744000168864319",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-associate-product-designer-for-ibg-employee-experience-group-design-consu-xwyy6a/": {
+   "apply": "https://dbs.wd3.myworkdayjobs.com/DBS_Careers/job/Singapore---Central/Senior-Associate--Product-Designer-for-IBG-Employee-Experience--Group-Design--Consumer-Banking-Group_WD90681",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/education-user-researcher-really-great-reading-7ik0f1/": {
+   "apply": "https://job-boards.greenhouse.io/reallygreatreading/jobs/4565632009",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/product-designer-binance-17yzou/": {
+   "apply": "https://job-boards.eu.greenhouse.io/binance/jobs/5036519101",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-product-designer-rockstar-games-uauc7w/": {
+   "apply": "https://job-boards.greenhouse.io/rockstargames/jobs/8229627003",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-product-designer-jungheinrich-geslzw/": {
+   "apply": "https://jungheinrich.bamboohr.com/careers/186",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ui-designer-uk-oneview-commerce-d7qvhj/": {
+   "apply": "https://oneview.bamboohr.com/careers/83",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
   }
  },
  "boards": {
@@ -7454,7 +7452,9 @@
    "babylist",
    "decathlontechnologyen",
    "sohohouseco",
-   "roo"
+   "roo",
+   "reallygreatreading",
+   "binance"
   ],
   "smartrecruiters": [
    "NEXTON",
@@ -7489,7 +7489,9 @@
    "NCS3",
    "MattelInc",
    "StrerSECoKGaAStrerGruppe",
-   "PHONEPELIMITED"
+   "PHONEPELIMITED",
+   "Wix2",
+   "AbhiBus"
   ],
   "ashby": [
    "neko-health",
@@ -7571,7 +7573,8 @@
    "dialogueai",
    "flagstone",
    "teal-health",
-   "tourlane"
+   "tourlane",
+   "baseten"
   ],
   "recruitee": [
    "skycellag.recruitee.com",
@@ -7595,7 +7598,8 @@
    "mailerlite.recruitee.com",
    "wellis.recruitee.com",
    "clanx.recruitee.com",
-   "saga.recruitee.com"
+   "saga.recruitee.com",
+   "vandebron.recruitee.com"
   ],
   "lever": [
    "quantum-health",
@@ -7674,7 +7678,9 @@
    "powerus.jobs.personio.com",
    "myty.jobs.personio.com",
    "ckm-group.jobs.personio.com",
-   "pasiona.jobs.personio.com"
+   "pasiona.jobs.personio.com",
+   "peter-park.jobs.personio.com",
+   "pomelo-co.jobs.personio.com"
   ],
   "teamtailor": [
    "above.teamtailor.com",
@@ -8016,7 +8022,16 @@
   "PHONEPELIMITED": "PhonePe",
   "flagstone": "Flagstone",
   "teal-health": "Teal Health",
-  "tourlane": "Tourlane"
+  "tourlane": "Tourlane",
+  "peter-park.jobs.personio.com": "Peter Park",
+  "vandebron.recruitee.com": "Vandebron",
+  "pomelo-co.jobs.personio.com": "Pomélo+Co",
+  "baseten": "Baseten",
+  "Wix2": "Wix",
+  "AbhiBus": "AbhiBus",
+  "reallygreatreading": "Really Great Reading",
+  "binance": "Binance",
+  "rockstargames": "Rockstar Games"
  },
  "closed": {
   "https://sega.wd3.myworkdayjobs.com/wday/cxs/sega/SEGA_Careers/job/Greater-London-E15-2GW/Senior-UI-UX-Designer_JR100220": "2026-12-24",
