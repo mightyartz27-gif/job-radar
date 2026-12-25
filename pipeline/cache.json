@@ -330,16 +330,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/senior-ui-ux-designer-at-social-impact-focused-design-agency-radish-lab-5g5i2q/": {
-   "apply": "https://radishlab.recruitee.com/o/senior-ui-ux-designer",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/ui-ux-designer-think-of-us-p5orc0/": {
    "apply": "https://thinkofus.org/who-we-are/careers/job-position?gh_jid=4736183006",
    "note": {
@@ -1002,16 +992,6 @@
   },
   "https://jobs.uxjobs.io/jobs/intern-design-ui-ux-21torr-jq84g0/": {
    "apply": "https://21torr.jobs.personio.com/job/1866396",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/ux-ui-design-specialist-sistrix-ak35uf/": {
-   "apply": "https://sistrix-gmbh.jobs.personio.com/job/1868556",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -2127,26 +2107,6 @@
     "relocation": null,
     "rightToWork": null,
     "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/ux-designer-experlogix-0d0cho/": {
-   "apply": "https://experlogix.bamboohr.com/careers/402",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": {
-     "place": {
-      "countries": [
-       "NL",
-       "BE"
-      ],
-      "regions": [],
-      "world": false
-     },
-     "says": "About the Role ** Priority will be given to candidates located in Netherlands and Belgium."
-    },
     "contractor": false
    }
   },
@@ -4271,36 +4231,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/ux-researcher-kaluza-ht4i3n/": {
-   "apply": "https://jobs.ashbyhq.com/kaluza/c121b578-dd54-4e49-b72d-7b836c508f14",
-   "note": {
-    "sponsor": {
-     "ok": false,
-     "says": "We can’t offer visa sponsorship, but we review sponsorship role by role, so keep an eye on our careers site for future opportunities. …"
-    },
-    "relocation": null,
-    "rightToWork": {
-     "says": "UX Researcher Location: Bristol/London, UK (hybrid, three days a week in the office) Team: UX Contract: Permanent Reporting To: UX Lead Please note: This role requires an existing right to work in the UK."
-    },
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/lead-designer-kaluza-wobmqh/": {
-   "apply": "https://jobs.ashbyhq.com/kaluza/f7df0526-45bb-4ff3-aa47-181d4fe694f7",
-   "note": {
-    "sponsor": {
-     "ok": false,
-     "says": "We can’t offer visa sponsorship, but we review sponsorship role by role, so keep an eye on our careers site for future opportunities. …"
-    },
-    "relocation": null,
-    "rightToWork": {
-     "says": "Lead Designer Location: Paris, France (hybrid, three days a week in the office) Team: UX Contract: Permanent Reporting To: Head of UX Please note: This role requires an existing right to work in France."
-    },
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/senior-product-designer-mark43-i8uifj/": {
    "apply": "https://mark43.com/list-job/8383879?gh_jid=8383879",
    "note": {
@@ -4636,16 +4566,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/interaction-designer-abb-66z2x4/": {
-   "apply": "https://abb.wd3.myworkdayjobs.com/External_Career_Page/job/Fornebu-Viken-Norway/Interaction-Designer_JR00056010",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/program-manager-forma-design-operations-autodesk-yfi0vb/": {
    "apply": "https://jobs.autodesk.com/careers/job/1443154873367",
    "note": {
@@ -4826,16 +4746,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/senior-user-experience-researcher-sap-j188f4/": {
-   "apply": "https://jobs.smartrecruiters.com/SAPITBusinessSysteme/744000160864729",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/ux-researcher-topdesk-1mmryw/": {
    "apply": "https://jobs.smartrecruiters.com/TOPdesk/744000167103455",
    "note": {
@@ -4920,16 +4830,6 @@
   },
   "https://jobs.uxjobs.io/jobs/ui-ux-designer-devhub-tech-7u3cf6/": {
    "apply": "https://sq.bamboohr.com/careers/168",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/senior-ui-artist-scorewarrior-gu5wlm/": {
-   "apply": "https://jobs.ashbyhq.com/scorewarrior/eda1df2e-9dd8-4ca7-8dac-8c4e656c9e7d",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -6730,16 +6630,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/visual-designer-grindr-zq0tbd/": {
-   "apply": "https://jobs.ashbyhq.com/grindr%20llc/9a516d91-a6c3-49a6-88be-674ad73456b1",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/lead-product-designer-spruce-mdbovi/": {
    "apply": "https://jobs.ashbyhq.com/spruce/b6e584fa-9d19-4f33-9e5a-f5d4bcc8130b",
    "note": {
@@ -7151,16 +7041,6 @@
     "contractor": true
    }
   },
-  "https://jobs.uxjobs.io/jobs/senior-usability-engineer-wsa-apac-9il00f/": {
-   "apply": "https://careersapac.wsa.com/jobs/8944870-senior-usability-engineer",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/senior-product-designer-staples-n8r2oz/": {
    "apply": "https://fa-exhh-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/Staples/job/79060",
    "note": {
@@ -7183,16 +7063,6 @@
   },
   "https://jobs.uxjobs.io/jobs/staff-product-designer-web-foundations-fin-agw7mb/": {
    "apply": "https://job-boards.greenhouse.io/intercom/jobs/8509526",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/senior-ui-artist-2k-rira10/": {
-   "apply": "https://job-boards.greenhouse.io/2k/jobs/8197183003",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -7361,7 +7231,87 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/senior-ux-designer-posten-og-bring-9vj0gz/": {
+  "https://jobs.uxjobs.io/jobs/ui-ux-reality-yf0fyb/": {
+   "apply": "https://hrmos.co/pages/1218800560317673472/jobs/900220",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/hd-cx-dai-ichi-life-9tpwo5/": {
+   "apply": "https://hrmos.co/pages/dai-ichi-life/jobs/0000719",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-usability-engineer-ws-audiology-9il00f/": {
+   "apply": "https://careersapac.wsa.com/jobs/8944870-senior-usability-engineer",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-human-factors-usability-engineer-elekta-2iyoys/": {
+   "apply": "https://elekta.wd3.myworkdayjobs.com/Elekta_Careers/job/Veenendaal/Senior-Human-Factors---Usability-Engineer_R2026-1872",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/product-designer-isar-aerospace-se-io95qa/": {
+   "apply": "https://job-boards.eu.greenhouse.io/isaraerospace/jobs/5088028101",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ux-lead-commercial-santander-fzxcvv/": {
+   "apply": "https://santander.wd3.myworkdayjobs.com/SantanderCareers/job/Boadilla-del-Monte/Ux-Lead-Commercial_Req1642911",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/product-designer-guest-experience-joe-the-juice-denmark-47dvfi/": {
+   "apply": "https://job-boards.eu.greenhouse.io/jjdk/jobs/5083073101",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ux-designer-posten-bring-9vj0il/": {
+   "apply": "https://fa-evem-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2591",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-ux-designer-posten-bring-9vj0gz/": {
    "apply": "https://fa-evem-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2579",
    "note": {
     "sponsor": null,
@@ -7371,8 +7321,28 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/ux-designer-posten-og-bring-9vj0il/": {
-   "apply": "https://fa-evem-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2591",
+  "https://jobs.uxjobs.io/jobs/associate-product-designer-builders-program-tamara-3xb4s4/": {
+   "apply": "https://job-boards.eu.greenhouse.io/tamara/jobs/5027483101",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-product-designer-finom-lwee64/": {
+   "apply": "https://job-boards.eu.greenhouse.io/finom/jobs/5056387101",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-ui-ux-designer-radish-lab-5g5i2q/": {
+   "apply": "https://radishlab.recruitee.com/o/senior-ui-ux-designer",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -7434,7 +7404,10 @@
    "sohohouseco",
    "roo",
    "reallygreatreading",
-   "binance"
+   "binance",
+   "isaraerospace",
+   "jjdk",
+   "finom"
   ],
   "smartrecruiters": [
    "NEXTON",
@@ -8011,7 +7984,11 @@
   "AbhiBus": "AbhiBus",
   "reallygreatreading": "Really Great Reading",
   "binance": "Binance",
-  "rockstargames": "Rockstar Games"
+  "rockstargames": "Rockstar Games",
+  "isaraerospace": "Isar Aerospace SE",
+  "jjdk": "Joe & the Juice / Denmark",
+  "tamara": "Tamara",
+  "finom": "Finom"
  },
  "closed": {
   "https://sega.wd3.myworkdayjobs.com/wday/cxs/sega/SEGA_Careers/job/Greater-London-E15-2GW/Senior-UI-UX-Designer_JR100220": "2026-12-24",
