@@ -2410,16 +2410,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/ux-designer-caixabank-9rsij6/": {
-   "apply": "https://caixabankcareers.com/job/BARCELONA-UX-DESIGNER-B-08014/1461034633/",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/product-designer-viking-qt5skp/": {
    "apply": "https://vikingassistance.teamtailor.com/jobs/8783681-product-designer",
    "note": {
@@ -3230,16 +3220,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/ux-manager-telenet-tcs7fj/": {
-   "apply": "https://ebza.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/6078",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/service-designer-government-public-services-in-the-pocket-drxm5v/": {
    "apply": "https://job-boards.greenhouse.io/inthepocket/jobs/8395364",
    "note": {
@@ -3963,16 +3943,6 @@
   },
   "https://jobs.uxjobs.io/jobs/senior-ui-artist-cd-projekt-red-1k0zfx/": {
    "apply": "https://jobs.smartrecruiters.com/CDPROJEKTRED/744000167909419",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/ui-dena-games-tokyo-1ljo2y/": {
-   "apply": "https://herp.careers/v1/dgtrecruit/rvb5KRbxX6gC",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -5460,16 +5430,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/product-designer-iress-81ydcw/": {
-   "apply": "https://iress.wd3.myworkdayjobs.com/iress_external/job/Melbourne/Product-Designer_V-10398-1",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/senior-product-designer-macquarie-group-7v64fd/": {
    "apply": "https://recruitment.macquarie.com/en_US/careers/JobDetail/Senior-Product-Designer/24875",
    "note": {
@@ -6620,16 +6580,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/senior-visual-designer-grindr-elcx4n/": {
-   "apply": "https://jobs.ashbyhq.com/grindr%20llc/3293b693-4f2c-48f8-b04e-a7d086f61039",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/lead-product-designer-spruce-mdbovi/": {
    "apply": "https://jobs.ashbyhq.com/spruce/b6e584fa-9d19-4f33-9e5a-f5d4bcc8130b",
    "note": {
@@ -7350,6 +7300,16 @@
     "mustLive": null,
     "contractor": false
    }
+  },
+  "https://jobs.uxjobs.io/jobs/product-owner-ux-designer-app-rothenberger-gruppe-c032r9/": {
+   "apply": "https://rothenberger-gruppe.jobs.personio.com/job/2947081",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
   }
  },
  "boards": {
@@ -7633,7 +7593,8 @@
    "ckm-group.jobs.personio.com",
    "pasiona.jobs.personio.com",
    "peter-park.jobs.personio.com",
-   "pomelo-co.jobs.personio.com"
+   "pomelo-co.jobs.personio.com",
+   "rothenberger-gruppe.jobs.personio.com"
   ],
   "teamtailor": [
    "above.teamtailor.com",
@@ -7988,10 +7949,8 @@
   "isaraerospace": "Isar Aerospace SE",
   "jjdk": "Joe & the Juice / Denmark",
   "tamara": "Tamara",
-  "finom": "Finom"
+  "finom": "Finom",
+  "rothenberger-gruppe.jobs.personio.com": "Rothenberger Gruppe"
  },
- "closed": {
-  "https://sega.wd3.myworkdayjobs.com/wday/cxs/sega/SEGA_Careers/job/Greater-London-E15-2GW/Senior-UI-UX-Designer_JR100220": "2026-12-24",
-  "https://sega.wd3.myworkdayjobs.com/wday/cxs/sega/SEGA_Careers/job/Greater-London-E15-2GW/UI-UX-Designer_JR100219-1": "2026-12-24"
- }
+ "closed": {}
 }
