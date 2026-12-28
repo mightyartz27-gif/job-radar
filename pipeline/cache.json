@@ -1770,16 +1770,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/senior-product-designer-post-booking-experience-housinganywhere-group-9xazx3/": {
-   "apply": "https://job-boards.greenhouse.io/housinganywhere/jobs/8223141003",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/senior-product-designer-ai-team-tebi-g0udng/": {
    "apply": "https://jobs.ashbyhq.com/tebi/33d1fd3c-d326-4bdc-b600-75809d43f1cd",
    "note": {
@@ -2712,16 +2702,6 @@
   },
   "https://jobs.uxjobs.io/jobs/head-of-ux-80-100-bexio-n67uy3/": {
    "apply": "https://careers.bexio.com/o/head-of-ux-wmd-80-100",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/senior-ux-consultant-designer-evolit-1oe759/": {
-   "apply": "https://evolit.recruitee.com/o/senior-ux-consultant-designer-wmd",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -7108,16 +7088,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/staff-product-designer-i-marginedge-r89zod/": {
-   "apply": "https://careers.marginedge.com/jobs/753249-staff-product-designer-i",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/game-ui-ux-artist-stylized-mobile-f2p-ilogos-9za3o0/": {
    "apply": "https://careers.ilogos.biz/jobs/8787392-game-ui-ux-artist-stylized-mobile-f2p",
    "note": {
@@ -7547,6 +7517,96 @@
     "mustLive": null,
     "contractor": false
    }
+  },
+  "https://jobs.uxjobs.io/jobs/team8-stealth-cyber-startup-founding-product-designer-team8-oqu9bu/": {
+   "apply": "https://www.comeet.com/jobs/team8/61.003/team8-stealth-cyber-startup--founding-product-designer/18.777",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ux-designer-techdefencelabs-apyt8h/": {
+   "apply": "https://techdefencelabs.keka.com/careers/jobdetails/151227",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ux-ux-aquent-bhobeu/": {
+   "apply": "https://aquent.com/find-work/214774",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ux-researcher-ironsite-sgrwiy/": {
+   "apply": "https://jobs.ashbyhq.com/ironsite/9ed4157d-9d94-43b1-a3ed-865f86e9f0eb",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ui-ux-designer-abhibus-8uqp4c/": {
+   "apply": "https://jobs.smartrecruiters.com/AbhiBus/744000169078953",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/stage-ux-designer-p1-travel-qd7bwe/": {
+   "apply": "https://p1travel.recruitee.com/o/stage-ux-designer",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/user-experience-lead-franchisee-contact-center-she-he-they-zabka-group-ojjrua/": {
+   "apply": "https://kariera.zabkagroup.com/job/Pozna%C5%84-User-Experience-Lead-Franchisee-Contact-Center-%28shehethey%29-WP-61-586/1354353155/",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/product-designer-fuzz-raise-izpc9t/": {
+   "apply": "https://raise.keka.com/careers/jobdetails/151232",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/product-designer-wallet-binance-yo4anj/": {
+   "apply": "https://job-boards.eu.greenhouse.io/binance/jobs/5089017101",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
   }
  },
  "boards": {
@@ -7732,7 +7792,8 @@
    "baseten",
    "bowatt",
    "darkroom",
-   "ad-hoc"
+   "ad-hoc",
+   "ironsite"
   ],
   "recruitee": [
    "skycellag.recruitee.com",
@@ -8224,7 +8285,8 @@
   "Bet3651": "Bet365",
   "dforeferrals": "DFO Referrals",
   "Wise": "Wise",
-  "mythwright": "Mythwright"
+  "mythwright": "Mythwright",
+  "ironsite": "Ironsite"
  },
  "closed": {}
 }
