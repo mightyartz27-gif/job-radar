@@ -6150,16 +6150,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/senior-ui-ux-designer-bright-vision-technologies-ueuotf/": {
-   "apply": "https://brightvisiontechnologies.applytojob.com/apply/Z7wlUdG0kY/Senior-UIUX-Designer",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/senior-product-designer-growth-part-time-miracle-ai-dr99x8/": {
    "apply": "https://jobs.dou.ua/companies/miracle-ai/vacancies/383331/",
    "note": {
@@ -6252,16 +6242,6 @@
   },
   "https://jobs.uxjobs.io/jobs/senior-product-designer-november-five-njb705/": {
    "apply": "https://apply.workable.com/novemberfive/j/F080E54729/",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/ux-designer-aquent-bhozr8/": {
-   "apply": "https://aquent.com/find-work/215366",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -6412,16 +6392,6 @@
   },
   "https://jobs.uxjobs.io/jobs/product-designer-dsquares-s8re5t/": {
    "apply": "https://jobs.workable.com/view/cq2pkwqRRPZVFiQdBJERDT/hybrid-product-designer-in-cairo-at-dsquares",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
-  "https://jobs.uxjobs.io/jobs/senior-ux-researcher-vesync-d7baha/": {
-   "apply": "https://jobs.lever.co/vesync/ad150fc9-f916-43b7-afb8-7faf8ccb7a03",
    "note": {
     "sponsor": null,
     "relocation": null,
@@ -7000,16 +6970,6 @@
     "contractor": false
    }
   },
-  "https://jobs.uxjobs.io/jobs/ui-designer-ciklum-xf6pd3/": {
-   "apply": "https://ialmme.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/5479",
-   "note": {
-    "sponsor": null,
-    "relocation": null,
-    "rightToWork": null,
-    "mustLive": null,
-    "contractor": false
-   }
-  },
   "https://jobs.uxjobs.io/jobs/ux-ui-designer-ai-prototyping-specialist-compose-ly-b2xdks/": {
    "apply": "https://compose-ly.breezy.hr/p/091a3ca7016a-ux-ui-designer-ai-prototyping-specialist",
    "note": {
@@ -7339,6 +7299,56 @@
     "mustLive": null,
     "contractor": false
    }
+  },
+  "https://jobs.uxjobs.io/jobs/ui-ux-designer-abhibus-ar920o/": {
+   "apply": "https://jobs.smartrecruiters.com/AbhiBus/744000169359999",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/ui-ux-lead-prepit-dsquares-7zksp3/": {
+   "apply": "https://jobs.workable.com/view/4ZvxRzzxALm1BoPcgSoBVL/hybrid-ui%2Fux-lead---prepit-in-6th-of-october-city-at-dsquares",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-brand-designer-pavago-fy1p5r/": {
+   "apply": "https://apply.workable.com/pavago/j/7C046B36AB/",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/product-designer-reborrn-3goizv/": {
+   "apply": "https://jobs.workable.com/view/6f4AwHEe9mMs3CXTgSvsxV/hybrid-product-designer-in-athens-at-reborrn",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
+  },
+  "https://jobs.uxjobs.io/jobs/senior-product-designer-i-the-nielsen-company-imeccx/": {
+   "apply": "https://jobs.smartrecruiters.com/TheNielsenCompany/3743990017660786",
+   "note": {
+    "sponsor": null,
+    "relocation": null,
+    "rightToWork": null,
+    "mustLive": null,
+    "contractor": false
+   }
   }
  },
  "boards": {
@@ -7443,7 +7453,8 @@
    "AbhiBus",
    "Bet3651",
    "Wise",
-   "Travoom"
+   "Travoom",
+   "TheNielsenCompany"
   ],
   "ashby": [
    "neko-health",
@@ -8058,7 +8069,8 @@
   "wearebulletproof": "Bulletproof",
   "apartmentiq": "ApartmentIQ",
   "accenturefederalservices": "Accenture Federal Services",
-  "memira.teamtailor.com": "Memira"
+  "memira.teamtailor.com": "Memira",
+  "TheNielsenCompany": "The Nielsen Company"
  },
  "closed": {}
 }
